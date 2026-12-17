@@ -40,9 +40,17 @@ async function connect(): Promise<Root> {
   return root;
 }
 
+/**
+ * Whether the site has a database. On Vercel the built-in one cannot work (its disk is not kept),
+ * so without DATABASE_URL the site runs front end only: the public pages show, with the default
+ * business details and no partners, and the enquiry form, admin and partner portal are switched off.
+ */
+export const DATABASE_READY = !!process.env.DATABASE_URL || !process.env.VERCEL;
+
 const globalDb = globalThis as unknown as { __redsoilDb?: Promise<Root> };
 
 function db(): Promise<Root> {
+  if (!DATABASE_READY) return Promise.reject(new Error("No database: set DATABASE_URL to a hosted Postgres to switch on enquiries and the admin."));
   globalDb.__redsoilDb ??= connect().catch((err) => {
     globalDb.__redsoilDb = undefined;
     throw err;

@@ -1,5 +1,5 @@
 import "server-only";
-import { query } from "./db";
+import { DATABASE_READY, query } from "./db";
 
 export type Partner = {
   id: number; slug: string; brand_name: string; short_description: string; description: string;
@@ -23,6 +23,7 @@ export type PublicPartner = Pick<Partner,
 export const PUBLIC_WHERE = "published AND NOT archived AND display_permission AND agreement_status = 'Signed'";
 
 export async function publicPartners(): Promise<PublicPartner[]> {
+  if (!DATABASE_READY) return [];
   const rows = await query<Partner>(`SELECT * FROM partners WHERE ${PUBLIC_WHERE} ORDER BY brand_name`);
   if (!rows.length) return [];
   const work = await query<{ id: number; partner_id: number; media_id: number; title: string; summary: string }>(

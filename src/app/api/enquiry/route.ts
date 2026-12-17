@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { DATABASE_READY } from "@/lib/db";
 import { createEnquiry } from "@/lib/leads";
 import { normaliseMobile } from "@/lib/options";
 import { allow, clientIp } from "@/lib/ratelimit";
@@ -19,6 +20,7 @@ const fail = (status: number, message: string, errors: Record<string, string> = 
   NextResponse.json({ ok: false, message, errors }, { status });
 
 export async function POST(req: Request) {
+  if (!DATABASE_READY) return fail(503, "Online enquiries aren't switched on yet. Please check back soon.");
   const origin = req.headers.get("origin");
   if (origin && URL.parse(origin)?.host !== req.headers.get("host")) return fail(403, "This request came from another site.");
 

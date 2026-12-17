@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import type { ActionResult } from "@/app/admin/actions/shared";
 import { audit } from "@/lib/admin";
-import { json, one, query } from "@/lib/db";
+import { DATABASE_READY, json, one, query } from "@/lib/db";
 import { notify } from "@/lib/notify";
 import { MOBILE_RE, PARTNER_SERVICES, SPECIALITIES, normaliseMobile } from "@/lib/options";
 import { allow, clientIp } from "@/lib/ratelimit";
@@ -24,6 +24,7 @@ const schema = z.object({
 });
 
 export async function applyAsStudio(f: FormData): Promise<ActionResult> {
+  if (!DATABASE_READY) return { error: "Studio applications aren't switched on yet. Please check back soon." };
   if (String(f.get("company") ?? "")) return { error: "We couldn't accept that. Please try again." };
   if (!allow(`studio-apply:${clientIp(await headers())}`, 3, 60 * 60_000)) return { error: "You've applied several times already. We'll be in touch." };
   const parsed = schema.safeParse(Object.fromEntries(["studio", "owner", "mobile", "email", "city", "areas", "years", "minimum", "website", "about"].map((k) => [k, String(f.get(k) ?? "")])));

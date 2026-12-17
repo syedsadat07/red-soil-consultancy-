@@ -10,7 +10,7 @@ import { leadFiles } from "@/lib/private-files";
 import { hundredthsText, rupees } from "@/lib/quote-math";
 import { addDays, todayIST } from "@/lib/slots";
 import { STAGES, isVerified, latestQuotes, leadByToken, projectStage, sentMatches } from "@/lib/workflow";
-import { query } from "@/lib/db";
+import { DATABASE_READY, query } from "@/lib/db";
 import { chooseStudio, requestStudioConsultation, shareContact, toggleShortlist } from "../../../my/actions";
 import { WaterButton } from "@/components/ui/water-ripple-button";
 
@@ -20,6 +20,7 @@ type Props = { params: Promise<{ token: string }> };
 
 export default async function MyProject({ params }: Props) {
   const { token } = await params;
+  if (!DATABASE_READY) notFound();
   const lead = await leadByToken(token);
   if (!lead) notFound();
 

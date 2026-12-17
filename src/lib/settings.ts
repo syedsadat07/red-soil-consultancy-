@@ -2,7 +2,7 @@
 // Admin → Settings. Empty values are simply not shown on the website.
 import "server-only";
 import { cache } from "react";
-import { json, query } from "./db";
+import { DATABASE_READY, json, query } from "./db";
 
 export const DEFAULT_SETTINGS = {
   businessName: "Red Soil",
@@ -31,6 +31,7 @@ export const DEFAULT_SETTINGS = {
 export type Settings = typeof DEFAULT_SETTINGS;
 
 export const getSettings = cache(async (): Promise<Settings> => {
+  if (!DATABASE_READY) return DEFAULT_SETTINGS;
   const rows = await query<{ key: string; value: unknown }>("SELECT key, value FROM settings");
   const stored = Object.fromEntries(rows.filter((r) => !r.key.startsWith("_")).map((r) => [r.key, r.value]));
   return { ...DEFAULT_SETTINGS, ...stored } as Settings;
