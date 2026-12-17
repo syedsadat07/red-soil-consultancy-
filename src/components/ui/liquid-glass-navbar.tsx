@@ -45,6 +45,8 @@ export type LiquidNavbarProps = {
   variant?: "bar" | "dock"
   /** name of the navigation, for screen readers */
   label?: string
+  /** no idle shimmer: the water only moves when it is touched or the drop travels */
+  calm?: boolean
   className?: string
   style?: React.CSSProperties
 }
@@ -187,6 +189,7 @@ function makeState() {
     h: 0,
     visible: true,
     reduce: false,
+    calm: false,
     raf: 0,
     last: 0,
     time: 0,
@@ -239,6 +242,7 @@ export function LiquidNavbar({
   sound = false,
   variant = "bar",
   label = "Main",
+  calm = false,
   className,
   style,
 }: LiquidNavbarProps) {
@@ -257,6 +261,7 @@ export function LiquidNavbar({
   const filterId = `nimbus-refract-${React.useId().replace(/[^a-zA-Z0-9]/g, "")}`
   const dark = tone === "dark" ? 1 : 0
   const darkRef = React.useRef(dark)
+  st.current.calm = calm
   darkRef.current = dark
 
   /* ---- drawing ---- */
@@ -290,7 +295,7 @@ export function LiquidNavbar({
       g.uniform4fv(u.uRip, rips)
       g.uniform3f(u.uMouse, s.mouse.x, s.mouse.y, s.mouse.s)
       g.uniform1f(u.uDark, darkRef.current)
-      g.uniform1f(u.uAmb, s.reduce ? 0 : 1)
+      g.uniform1f(u.uAmb, s.reduce || s.calm ? 0 : 1)
       g.clearColor(0, 0, 0, 0)
       g.clear(g.COLOR_BUFFER_BIT)
       g.drawArrays(g.TRIANGLES, 0, 3)
@@ -384,7 +389,7 @@ export function LiquidNavbar({
       draw()
       const busy = s.moving || s.rips.length || s.sats.length || s.mouse.s > 0.01
       // ambient water keeps moving while visible; reduced-motion only animates on change
-      if (s.visible && (!s.reduce || busy)) s.raf = requestAnimationFrame(tick)
+      if (s.visible && (!(s.reduce || s.calm) || busy)) s.raf = requestAnimationFrame(tick)
       else s.raf = 0
     }
     s.raf = requestAnimationFrame(tick)
@@ -419,7 +424,7 @@ export function LiquidNavbar({
     }
     const T = s.t
     T.r = el.offsetHeight / 2
-    const half = variant === "dock" ? Math.min(el.offsetWidth / 2, T.r * 1.35) : el.offsetWidth / 2
+    const half = variant === "dock" ? Math.min(el.offsetWidth / 2, T.r * 1.15) : el.offsetWidth / 2
     T.q = Math.max(0, half - T.r)
     T.cy = PAD + el.offsetTop + el.offsetHeight / 2
     const nx = PAD + el.offsetLeft + el.offsetWidth / 2

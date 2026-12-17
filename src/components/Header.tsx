@@ -11,7 +11,11 @@ import { LiquidNavbar } from "./ui/liquid-glass-navbar";
 export function Header({ phone, whatsapp }: { phone: string; whatsapp: string }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  useEffect(() => setOpen(false), [pathname]);
+  const [tapped, setTapped] = useState<number | null>(null);
+  useEffect(() => {
+    setOpen(false);
+    setTapped(null);
+  }, [pathname]);
 
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -50,7 +54,7 @@ export function Header({ phone, whatsapp }: { phone: string; whatsapp: string })
         </Link>
         {/* The liquid bar. Its light lettering suits the videos; dark lettering suits the light header. */}
         <div className="hidden xl:block">
-          <LiquidNavbar tone={clear ? "dark" : "light"} compact={false} active={currentPage(pathname)} items={PAGES.map(({ href, label, icon, fx }) => ({ href, label, icon, fx }))} />
+          <LiquidNavbar tone={clear ? "dark" : "light"} compact={false} active={tapped ?? currentPage(pathname)} onChange={(i) => setTapped(i)} items={PAGES.map(({ href, label, icon, fx }) => ({ href, label, icon, fx }))} />
         </div>
         <div className="flex items-center gap-3">
           {contact && <a href={contact.href} className={`link hidden whitespace-nowrap 2xl:inline ${clear ? "text-white" : ""}`}>{contact.label}</a>}
