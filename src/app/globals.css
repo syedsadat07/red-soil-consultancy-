@@ -1,0 +1,180 @@
+@import "tailwindcss";
+
+@theme {
+  /* Clean neutral theme: white and cool grey surfaces, near-black text, one coral accent. */
+  --color-ink: #1d1d1f;
+  --color-clay: #c2412b;
+  --color-clay-dark: #9f3320;
+  --color-sand: #ececef;
+  --color-ivory: #f5f5f7;
+  --color-paper: #ffffff;
+  --color-card: #ffffff;
+  --color-soil: #d9523a;
+  --color-muted: #66666b;
+  --color-line: #e5e5ea;
+  --font-display: var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+@layer base {
+  /* The site is still: links jump straight to where they point. */
+  html { scroll-padding-top: 6rem; }
+  body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); font-size: 1rem; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 650; letter-spacing: -.025em; line-height: 1.15; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 3px solid var(--color-soil); outline-offset: 3px; }
+  input, select, textarea { font: inherit; }
+}
+
+@layer components {
+  .wrap { width: 100%; max-width: 76rem; margin-inline: auto; padding-inline: 1.25rem; }
+  .section { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
+  .h1 { font-size: clamp(2.3rem, 5.2vw, 4rem); line-height: 1.08; }
+  .h2 { font-size: clamp(1.85rem, 3.6vw, 2.85rem); }
+  .h3 { font-size: 1.25rem; }
+  .lead { font-size: 1.125rem; color: var(--color-muted); max-width: 38rem; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: .6rem 1.4rem; border: 1.5px solid transparent; border-radius: 999px; font-weight: 600; font-size: 1rem; line-height: 1.2; cursor: pointer; transition: background-color .18s, color .18s, border-color .18s, transform .18s; text-align: center; }
+  @media (hover: hover) { .btn:not(.ui-water-btn):hover:not(:disabled) { transform: translateY(-2px); } }
+  .btn:not(.ui-water-btn):active:not(:disabled) { transform: scale(.97); }
+  .btn-arrow { display: inline-block; transition: transform .2s; }
+  .btn:hover .btn-arrow { transform: translateX(4px); }
+  /* The menu's underline slides in under the pointer. */
+  .nav-link { background: linear-gradient(currentColor, currentColor) left bottom / 0 2px no-repeat; opacity: .8; transition: background-size .25s, background-color .3s, color .18s, opacity .15s; }
+  .nav-link:hover, .nav-link:focus-visible, .nav-link[aria-current] { opacity: 1; }
+
+  /* The menu button: three bars, the middle one set to the right, that fold into a cross. */
+  .menu-toggle { position: relative; width: 2.75rem; height: 2.75rem; cursor: pointer; }
+  .menu-toggle span, .menu-toggle::before, .menu-toggle::after { content: ""; position: absolute; left: .5rem; width: 24px; height: 2px; border-radius: 1px; background: currentColor; transition: transform .1s ease-out, opacity .15s; }
+  .menu-toggle::before { top: 13px; transform-origin: right top; }
+  .menu-toggle span { top: 21px; transform: translateX(6px); }
+  .menu-toggle::after { top: 29px; transform-origin: right bottom; }
+  .menu-toggle.is-open::before { transform: rotate(-45deg); transition: transform .15s ease-in; }
+  .menu-toggle.is-open::after { transform: rotate(45deg); transition: transform .15s ease-in; }
+  .menu-toggle.is-open span { opacity: 0; transform: translateX(10px); }
+
+  /* The phone menu fades; its links take a soft background under the pointer. */
+  .menu-panel { opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+  .menu-panel.is-open { opacity: 1; visibility: visible; transition: opacity .25s; }
+  .menu-panel a { margin-inline: -.6rem; padding-inline: .6rem; border-radius: .5rem; }
+  @media (hover: hover) { .menu-panel a:hover { background-color: var(--color-ivory); } }
+  @media (hover: hover) and (min-width: 80rem) { .nav-link:not([aria-current]):hover { background-size: 100% 2px; } }
+  .btn-primary { background: var(--color-ink); color: var(--color-paper); }
+  .btn-primary:hover { background: #3a3a3d; }
+  .btn-secondary { background: var(--color-card); border-color: #c7c7cc; color: var(--color-ink); }
+  .btn-secondary:hover { border-color: var(--color-ink); }
+  .btn-sand { background: var(--color-card); color: var(--color-ink); }
+  .btn-sand:hover { background: var(--color-sand); }
+  .btn-ghost { border-color: rgb(255 255 255 / .55); color: #fff; }
+  .btn-ghost:hover { background: #fff; color: var(--color-ink); }
+  .btn-sm { min-height: 2.5rem; padding: .35rem 1rem; font-size: .95rem; }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+
+  /* ---------- Water ripple buttons (src/components/ui/water-ripple-button.tsx) ----------
+     The button keeps its .btn look. While it is hovered, pressed or settling, a WebGL canvas
+     takes over its fill, border and text and draws them as water; data-gl says how far that got. */
+  .ui-water-btn { position: relative; isolation: isolate; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .ui-water-btn__body { position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; contain: layout; }
+  .ui-water-btn__surface { position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+  .ui-water-btn__canvas { position: absolute; display: block; pointer-events: none; }
+  .ui-water-btn__label { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: inherit; flex-wrap: inherit; text-align: inherit; pointer-events: none; }
+  /* on: the canvas draws the fill and the text; lit: the canvas draws the fill, the text stays as it is */
+  .ui-water-btn:is([data-gl="on"], [data-gl="lit"]) { background: transparent; border-color: transparent; box-shadow: none; }
+  .ui-water-btn:is([data-gl="on"], [data-gl="lit"]) .ui-water-btn__surface { overflow: visible; }
+  .ui-water-btn[data-gl="on"] .ui-water-btn__label { opacity: 0; }
+  /* Reduced motion: a soft glow at the press point */
+  .ui-water-btn__fade { position: absolute; inset: 0; border-radius: inherit; opacity: 0; pointer-events: none; background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), color-mix(in srgb, var(--ui-water-glow) 38%, transparent) 0, transparent 70%); }
+  /* No WebGL: thin rings */
+  .ui-water-btn__ring { position: absolute; border-radius: 50%; pointer-events: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-water-highlight) 70%, transparent), inset 0 0 0 3px color-mix(in srgb, var(--ui-water-shade) 25%, transparent); }
+
+  /* Water colours, matched to each kind of button. Outlined and light buttons: */
+  .ui-water-btn {
+    color-scheme: light;
+    --ui-water-fill-top: #ffffff; --ui-water-fill-bottom: #fbfbfc;
+    --ui-water-edge: rgb(0 0 0 / .22); --ui-water-rim: rgb(255 255 255 / .9); --ui-water-hover: rgb(0 0 0 / .035);
+    --ui-water-drop: 0 8px 18px -12px rgb(0 0 0 / .3);
+    --ui-water-highlight: #ffffff; --ui-water-shade: #1d1d1f; --ui-water-glow: #8aa0b8;
+  }
+  /* Dark buttons */
+  .ui-water-btn.btn-primary {
+    color-scheme: dark;
+    --ui-water-fill-top: #3a3a3d; --ui-water-fill-bottom: #1d1d1f;
+    --ui-water-edge: rgb(255 255 255 / .1); --ui-water-rim: rgb(255 255 255 / .14); --ui-water-hover: rgb(255 255 255 / .08);
+    --ui-water-drop: 0 10px 22px -12px rgb(0 0 0 / .55);
+    --ui-water-highlight: #ffffff; --ui-water-shade: #000000; --ui-water-glow: #b9c7d6;
+  }
+  /* The see-through outlined button over the hero videos */
+  .ui-water-btn.btn-ghost {
+    color-scheme: dark;
+    --ui-water-fill-top: rgb(255 255 255 / .04); --ui-water-fill-bottom: rgb(255 255 255 / 0);
+    --ui-water-edge: rgb(255 255 255 / .55); --ui-water-rim: rgb(255 255 255 / .3); --ui-water-hover: rgb(255 255 255 / .14);
+    --ui-water-drop: none;
+    --ui-water-highlight: #ffffff; --ui-water-shade: #000000; --ui-water-glow: #dcebff;
+  }
+  /* Its usual hover turns it white with dark text; with the water it keeps white text and brightens instead */
+  .ui-water-btn.btn-ghost:not([data-gl="off"]):hover { color: #fff; }
+  .ui-water-btn.btn-ghost:is(:not([data-gl]), [data-gl="pending"]):hover { background: rgb(255 255 255 / .12); }
+  @media (forced-colors: active) {
+    .ui-water-btn__surface { display: none; }
+    .ui-water-btn[data-gl="on"] .ui-water-btn__label { opacity: 1; }
+  }
+  .link { color: var(--color-clay); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .link:hover { text-decoration-thickness: 2px; }
+
+  .card { background: var(--color-card); border: 1px solid var(--color-line); border-radius: 1.25rem; box-shadow: 0 1px 2px rgb(14 15 17 / .04), 0 10px 30px rgb(14 15 17 / .06); }
+  /* Cards on the public pages lift under the pointer, and their photos ease closer. */
+  .site-motion :is(li.card, a.card, .card-lift) { transition: transform .25s, box-shadow .25s, border-color .25s; }
+  @media (hover: hover) { .site-motion :is(li.card, a.card, .card-lift):hover { transform: translateY(-4px); box-shadow: 0 18px 44px rgb(14 15 17 / .12); } }
+  .site-motion .card.overflow-hidden > img { transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
+  @media (hover: hover) { .site-motion .card.overflow-hidden:hover > img { transform: scale(1.06); } }
+  .field { display: block; width: 100%; min-height: 3rem; padding: .6rem .85rem; background: var(--color-card); border: 1.5px solid #8e8e93; border-radius: .75rem; color: var(--color-ink); }
+  .field:focus { border-color: var(--color-clay); }
+  .field[aria-invalid="true"] { border-color: #b3261e; }
+  .label { display: block; font-weight: 600; margin-bottom: .3rem; }
+  .error { color: #b3261e; font-weight: 500; font-size: .95rem; margin-top: .3rem; }
+
+  .choice { position: relative; display: flex; align-items: center; min-height: 3.25rem; padding: .6rem 1rem; background: var(--color-card); border: 1.5px solid #8e8e93; border-radius: .9rem; cursor: pointer; font-weight: 500; line-height: 1.3; }
+  .choice input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .choice:hover { border-color: var(--color-clay); }
+  .choice:has(input:checked) { border-color: var(--color-clay); background: #fdf1ee; box-shadow: inset 0 0 0 1px var(--color-clay); }
+  .choice:has(input:focus-visible) { outline: 3px solid var(--color-soil); outline-offset: 2px; }
+
+  /* The pitched roof from the logo, used to frame artwork. */
+  .gable { clip-path: polygon(0 18%, 50% 0, 100% 18%, 100% 100%, 0 100%); }
+
+  .prose-page h2 { font-size: 1.6rem; margin: 2.25rem 0 .6rem; }
+  .prose-page p, .prose-page li { max-width: 44rem; }
+  .prose-page ul { list-style: disc; padding-left: 1.3rem; margin-block: .6rem; }
+  .prose-page p { margin-block: .6rem; }
+}
+
+/* Hero background: the new photo slides in as the old one slides out. */
+.slide-in-right { animation: in-right .9s cubic-bezier(.22, 1, .36, 1) both; }
+.slide-in-left { animation: in-left .9s cubic-bezier(.22, 1, .36, 1) both; }
+.slide-out-left { animation: out-left .9s cubic-bezier(.22, 1, .36, 1) both; }
+.slide-out-right { animation: out-right .9s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes in-right { from { transform: translateX(100%); } }
+@keyframes in-left { from { transform: translateX(-100%); } }
+@keyframes out-left { to { transform: translateX(-100%); } }
+@keyframes out-right { to { transform: translateX(100%); } }
+
+/* Entrances, only for people who have not asked for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter { animation: fade-in .4s ease-out backwards; }
+  .hero-rise > * { animation: rise .7s cubic-bezier(.22, 1, .36, 1) backwards; }
+  .hero-rise > :nth-child(2) { animation-delay: .1s; }
+  .hero-rise > :nth-child(3) { animation-delay: .2s; }
+  .slide-progress { animation: progress linear both; }
+  .step-in { animation: step-in .35s cubic-bezier(.22, 1, .36, 1) backwards; }
+  .menu-in, details[open] > p { animation: menu-in .25s ease-out backwards; }
+}
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } }
+@keyframes progress { from { transform: translateX(-100%); } }
+@keyframes step-in { from { opacity: 0; transform: translateX(32px); } }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-8px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

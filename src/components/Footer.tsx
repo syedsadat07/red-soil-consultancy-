@@ -1,0 +1,57 @@
+import Image from "next/image";
+import Link from "next/link";
+import { SERVICES } from "@/lib/options";
+import type { Settings } from "@/lib/settings";
+import logo from "../../public/brand/redsoil-logo.png";
+
+const QUICK = [
+  ["/partners", "Our Partners"], ["/how-it-works", "How It Works"], ["/about", "About Red Soil"],
+  ["/for-designers", "For design studios"], ["/contact", "Contact"],
+] as const;
+
+export function Footer({ settings: s }: { settings: Settings }) {
+  const social = [["Instagram", s.instagram], ["Facebook", s.facebook], ["LinkedIn", s.linkedin]].filter(([, url]) => url.startsWith("https://"));
+  const contact = [
+    s.phone && <a key="p" href={`tel:${s.phone.replace(/[^\d+]/g, "")}`}>Phone: {s.phone}</a>,
+    s.whatsapp && <a key="w" href={`https://wa.me/${s.whatsapp.replace(/\D/g, "")}`}>WhatsApp: {s.whatsapp}</a>,
+    s.email && <a key="e" href={`mailto:${s.email}`}>{s.email}</a>,
+    s.address && <span key="a" className="whitespace-pre-line">{s.address}</span>,
+  ].filter(Boolean);
+  const list = "mt-3 flex flex-col gap-2 [&_a:hover]:underline";
+
+  return (
+    <footer className="bg-ink pb-20 text-ivory xl:pb-0">
+      <div className="wrap section grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div>
+          <span className="inline-block rounded-lg bg-paper px-4 py-3"><Image src={logo} alt="Red Soil" className="h-14 w-auto" /></span>
+          <p className="mt-4 max-w-xs text-ivory/80">One point of contact for home interiors, renovation and real estate, starting in Bengaluru.</p>
+        </div>
+        <div>
+          <h2 className="text-base text-paper">Services</h2>
+          <ul className={list}>{SERVICES.map((x) => <li key={x.id}><Link href={x.href}>{x.label}</Link></li>)}</ul>
+        </div>
+        <div>
+          <h2 className="text-base text-paper">Quick links</h2>
+          <ul className={list}>{QUICK.map(([href, label]) => <li key={href}><Link href={href}>{label}</Link></li>)}</ul>
+        </div>
+        <div>
+          <h2 className="text-base text-paper">Talk to us</h2>
+          <div className={list}>
+            {contact.length ? contact : <Link href="/free-consultation">Send an enquiry and we'll call you back</Link>}
+            {social.map(([name, url]) => <a key={name} href={url} target="_blank" rel="noreferrer">{name}</a>)}
+          </div>
+        </div>
+      </div>
+      <div className="border-t border-ivory/15">
+        <div className="wrap flex flex-col gap-3 py-6 text-sm text-ivory/70">
+          <p className="max-w-3xl">{s.disclosure}</p>
+          <p className="flex flex-wrap gap-x-6 gap-y-1">
+            <span>© {new Date().getFullYear()} {s.businessName}. All rights reserved.</span>
+            <Link href="/privacy" className="underline">Privacy Policy</Link>
+            <Link href="/terms" className="underline">Terms &amp; Conditions</Link>
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}
