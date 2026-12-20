@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Room3D } from "@/components/Room3D";
+import { Photo } from "@/components/Photos";
+import { RENOVATION_PHOTOS, RenovationJourney } from "@/components/PhotoSections";
 import { FinalCta, PageHead, Process } from "@/components/Sections";
 import { WaterButton } from "@/components/ui/water-ripple-button";
 
@@ -25,23 +26,27 @@ export default function Renovation() {
       <PageHead
         title="Renovate without chasing five contractors"
         intro="Describe what needs work once. We help you find providers who handle it and arrange the next steps."
-        art={<Room3D service="home-renovation" label="A bare room being renovated into a kitchen" className="aspect-[4/3] w-full" />}
+        art={<Photo name="renovating" eager drift className="aspect-[4/3] w-full" sizes="(min-width: 1024px) 40vw, 100vw" />}
       >
         <WaterButton href="/free-consultation?service=home-renovation" className="btn btn-primary" data-cta="renovation-head">Enquire now</WaterButton>
       </PageHead>
       <section className="wrap section">
         <h2 className="h2">Types of renovation</h2>
         <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {TYPES.map(([t, d]) => (
-            <li key={t} className="card flex flex-col p-6">
-              <h3 className="h3">{t}</h3>
-              <p className="mt-1 grow text-muted">{d}</p>
-              <Link href={`/free-consultation?service=home-renovation&scope=${encodeURIComponent(t)}`} className="link mt-4">Enquire about {t.toLowerCase()}</Link>
+          {TYPES.map(([t, d], i) => (
+            <li key={t} className="card card-lift flex flex-col overflow-hidden">
+              <Photo name={RENOVATION_PHOTOS[t]} index={i} className="aspect-[16/10] !rounded-none" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
+              <div className="flex grow flex-col p-6">
+                <h3 className="h3">{t}</h3>
+                <p className="mt-1 grow text-muted">{d}</p>
+                <Link href={`/free-consultation?service=home-renovation&scope=${encodeURIComponent(t)}`} className="link mt-4">Enquire about {t.toLowerCase()}</Link>
+              </div>
             </li>
           ))}
         </ul>
       </section>
-      <div className="bg-ivory"><Process heading="From enquiry to handover" /></div>
+      <RenovationJourney />
+      <Process heading="From enquiry to handover" />
       <FinalCta service="home-renovation" />
     </>
   );

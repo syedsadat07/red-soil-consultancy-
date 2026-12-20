@@ -17,33 +17,33 @@ export function Footer({ settings: s }: { settings: Settings }) {
     s.email && <a key="e" href={`mailto:${s.email}`}>{s.email}</a>,
     s.address && <span key="a" className="whitespace-pre-line">{s.address}</span>,
   ].filter(Boolean);
-  const list = "mt-3 flex flex-col gap-2 [&_a:hover]:underline";
+  const list = "mt-3 flex flex-col gap-2 text-muted [&_a:hover]:text-ink [&_a:hover]:underline";
 
   return (
-    <footer className="bg-ink pb-20 text-ivory xl:pb-0">
+    <footer className="border-t border-line bg-ivory pb-20 xl:pb-0">
       <div className="wrap section grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
-          <span className="inline-block rounded-lg bg-paper px-4 py-3"><Image src={logo} alt="Red Soil" className="h-14 w-auto" /></span>
-          <p className="mt-4 max-w-xs text-ivory/80">One point of contact for home interiors, renovation and real estate, starting in Bengaluru.</p>
+          <Image src={logo} alt="Red Soil" className="h-14 w-auto" />
+          <p className="mt-4 max-w-xs text-muted">One point of contact for home interiors, renovation and real estate, starting in Bengaluru.</p>
         </div>
         <div>
-          <h2 className="text-base text-paper">Services</h2>
+          <h2 className="text-base">Services</h2>
           <ul className={list}>{SERVICES.map((x) => <li key={x.id}><Link href={x.href}>{x.label}</Link></li>)}</ul>
         </div>
         <div>
-          <h2 className="text-base text-paper">Quick links</h2>
+          <h2 className="text-base">Quick links</h2>
           <ul className={list}>{QUICK.map(([href, label]) => <li key={href}><Link href={href}>{label}</Link></li>)}</ul>
         </div>
         <div>
-          <h2 className="text-base text-paper">Talk to us</h2>
+          <h2 className="text-base">Talk to us</h2>
           <div className={list}>
             {contact.length ? contact : <Link href="/free-consultation">Send an enquiry and we'll call you back</Link>}
             {social.map(([name, url]) => <a key={name} href={url} target="_blank" rel="noreferrer">{name}</a>)}
           </div>
         </div>
       </div>
-      <div className="border-t border-ivory/15">
-        <div className="wrap flex flex-col gap-3 py-6 text-sm text-ivory/70">
+      <div className="border-t border-line">
+        <div className="wrap flex flex-col gap-3 py-6 text-sm text-muted">
           <p className="max-w-3xl">{s.disclosure}</p>
           <p className="flex flex-wrap gap-x-6 gap-y-1">
             <span>© {new Date().getFullYear()} {s.businessName}. All rights reserved.</span>

@@ -5,6 +5,7 @@ import { day } from "@/lib/format";
 import { BUDGET_FLEX, BUDGETS, CONSENT_TEXT, LIFESTYLE, STYLES, SERVICES, SERVICE_FORM, TIME_PREFERENCES, serviceLabel, type ServiceId } from "@/lib/options";
 import { STEPS, stepErrors, type Enquiry, type FieldErrors } from "@/lib/validation";
 import { readAttribution, track } from "./Attribution";
+import { BookingCalendar } from "./BookingCalendar";
 import { WaterButton } from "@/components/ui/water-ripple-button";
 
 type Values = Omit<Enquiry, "service"> & { service: ServiceId | "" };
@@ -12,6 +13,26 @@ type Values = Omit<Enquiry, "service"> & { service: ServiceId | "" };
 type Props = {
   initialService: ServiceId | ""; initialScope: string[]; book: boolean; partner: string;
   slotBooking: boolean; minDate: string; maxDate: string; whatsapp: string; responseTime: string;
+  workingDays: number[]; blockedDates: string;
+};
+
+const svg = (d: React.ReactNode) => (
+  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
+);
+const SERVICE_ICON: Record<ServiceId, React.ReactNode> = {
+  "home-interiors": svg(<path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3zM6 18v2m12-2v2" />),
+  "home-renovation": svg(<path d="M5 4h12v5H5zM17 6.5h3V12h-9v3M11 15h2v6h-2z" />),
+  "buy-property": svg(<path d="M3 11 12 4l9 7M5 10v10h14V10M10 20v-6h4v6" />),
+  "sell-property": svg(<><circle cx="8" cy="15" r="4" /><path d="m11 12 9-9m-3 3 3 3m-6 0 2 2" /></>),
+};
+const TIME_ICON = [
+  svg(<><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></>),
+  svg(<path d="M5 17a7 7 0 0 1 14 0M12 5v2M4 12h2m12 0h2M3 17h18M7 21h10" />),
+  svg(<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />),
+];
+const clock12 = (t: string) => {
+  const h = Number(t.slice(0, 2)), m = t.slice(3, 5);
+  return `${((h + 11) % 12) + 1}:${m} ${h < 12 ? "AM" : "PM"}`;
 };
 
 const EMPTY: Values = {
@@ -143,22 +164,38 @@ export function EnquiryForm(props: Props) {
 
   if (done) {
     return (
-      <div className="card p-7 md:p-10" role="status">
-        <h2 ref={heading} tabIndex={-1} className="h2">Thank you, {v.name.split(" ")[0]}</h2>
-        <p className="mt-4">Your reference number is <strong className="rounded bg-ivory px-2 py-1 text-lg">{done.ref}</strong></p>
+      <div className="booking-card booking-done p-6 md:p-10" role="status">
+        <span className="booking-done__check" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+        </span>
+        <h2 ref={heading} tabIndex={-1} className="h2 mt-5 outline-none">{done.appointment ? "Your slot is requested" : "Thank you"}, {v.name.split(" ")[0]}</h2>
+        <p className="mt-3 text-muted">Our team will contact you on <strong className="text-ink">{v.mobile}</strong>{props.responseTime && ` ${props.responseTime}`}.</p>
+
+        <div className="booking-ticket mt-6">
+          <div>
+            <p className="booking-ticket__label">Reference</p>
+            <p className="booking-ticket__value">{done.ref}</p>
+          </div>
+          {done.appointment && (
+            <div>
+              <p className="booking-ticket__label">Consultation (not yet confirmed)</p>
+              <p className="booking-ticket__value">{day(v.date)}, {v.time ? clock12(v.time) : v.timePreference}</p>
+            </div>
+          )}
+          <div>
+            <p className="booking-ticket__label">Service</p>
+            <p className="booking-ticket__value">{v.service ? serviceLabel(v.service) : ""}</p>
+          </div>
+        </div>
+        {done.appointment && <p className="mt-3 text-sm text-muted">We'll confirm this time with you, or suggest another that suits.</p>}
         {done.uploaded && <p className="mt-3">{done.uploaded}</p>}
+
         {done.link && (
-          <div className="mt-5 rounded-lg border border-line bg-ivory p-4">
+          <div className="mt-6 rounded-2xl border border-line bg-ivory p-5">
             <p className="font-semibold">Your private project page</p>
             <p className="mt-1 text-muted">Follow your brief, compare studio proposals and request meetings there. Bookmark it: anyone with this link can see your project.</p>
             <WaterButton href={done.link} className="btn btn-primary btn-sm mt-3">Open my project page</WaterButton>
           </div>
-        )}
-        <p className="mt-4">Our team will contact you on {v.mobile}{props.responseTime && ` ${props.responseTime}`}.</p>
-        {done.appointment && (
-          <p className="mt-3 rounded-lg border border-line bg-ivory p-4">
-            <strong>Consultation requested, not yet confirmed:</strong> {day(v.date)}, {v.time || v.timePreference}. We'll confirm or suggest another time.
-          </p>
         )}
         <div className="mt-6 flex flex-wrap gap-3">
           {props.whatsapp && (
@@ -198,16 +235,25 @@ export function EnquiryForm(props: Props) {
   );
 
   return (
-    <form onSubmit={submit} noValidate className="card p-5 md:p-8">
+    <form onSubmit={submit} noValidate className="booking-card p-5 md:p-8">
       <div className="flex items-baseline justify-between gap-3">
-        <p className="font-semibold">Step {step + 1} of {STEPS.length}: {STEPS[step]}</p>
-        {step > 0 && v.service && <p className="text-sm text-muted">{serviceLabel(v.service)}</p>}
+        <p className="text-sm font-semibold uppercase tracking-[.16em] text-clay">Step {step + 1} of {STEPS.length}</p>
+        {step > 0 && v.service && <p className="rounded-full bg-sand px-3 py-1 text-sm font-medium">{serviceLabel(v.service)}</p>}
       </div>
-      <div className="mt-2 h-2 overflow-hidden rounded-full bg-ivory" role="progressbar" aria-label="Form progress" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step + 1}>
-        <div className="h-full bg-soil" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
-      </div>
+      <ol className="booking-steps mt-4" aria-label="Form progress">
+        {STEPS.map((name, i) => (
+          <li key={name} data-state={i < step ? "done" : i === step ? "now" : "next"} aria-current={i === step ? "step" : undefined}>
+            {i < step ? (
+              <button type="button" onClick={() => { setErrors({}); go(i); }} aria-label={`Go back to ${name}`}>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+              </button>
+            ) : <span>{i + 1}</span>}
+            <em>{name}</em>
+          </li>
+        ))}
+      </ol>
 
-      <h2 ref={heading} tabIndex={-1} className="mt-6 text-2xl outline-none">
+      <h2 ref={heading} tabIndex={-1} className="mt-7 text-2xl outline-none md:text-[1.9rem]">
         {[
           "What service are you looking for?",
           cfg?.propertyQuestion ?? "About the property",
@@ -225,8 +271,9 @@ export function EnquiryForm(props: Props) {
             <legend className="sr-only">Service</legend>
             <div className="grid gap-2.5 sm:grid-cols-2">
               {SERVICES.map((s) => (
-                <label key={s.id} className="choice flex-col !items-start">
+                <label key={s.id} className="choice choice-tile">
                   <input type="radio" name="service" value={s.id} checked={v.service === s.id} onChange={() => chooseService(s.id)} />
+                  <span className="choice-tile__icon">{SERVICE_ICON[s.id]}</span>
                   <span className="font-semibold">{s.label}</span>
                   <span className="text-sm font-normal text-muted">{s.short}</span>
                 </label>
@@ -329,41 +376,88 @@ export function EnquiryForm(props: Props) {
 
         {step === 5 && (
           <>
-            <div className="grid gap-2.5 sm:grid-cols-2">
-              {[[true, "Yes, book a consultation"], [false, "No, just call me back"]].map(([value, label]) => (
-                <label key={String(value)} className="choice">
-                  <input type="radio" name="wantsAppointment" checked={v.wantsAppointment === value} onChange={() => set("wantsAppointment", value as boolean)} />
-                  {label as string}
+            <div className="booking-toggle" role="radiogroup" aria-label="Consultation or call back">
+              {([[true, "Book a free consultation", "Pick a day and time that suits you"], [false, "Just call me back", "We'll phone when we can"]] as const).map(([value, label, hint]) => (
+                <label key={String(value)} className="booking-toggle__opt">
+                  <input type="radio" name="wantsAppointment" checked={v.wantsAppointment === value} onChange={() => set("wantsAppointment", value)} />
+                  <span className="font-semibold">{label}</span>
+                  <span className="text-sm text-muted">{hint}</span>
                 </label>
               ))}
             </div>
             {v.wantsAppointment && (
-              <>
-                {textField("date", "Preferred date", { type: "date", min: props.minDate, max: props.maxDate })}
-                {props.slotBooking ? (
-                  !v.date ? <p className="text-muted">Choose a date to see the free times.</p>
-                  : !slots ? <p className="text-muted">Loading times…</p>
-                  : slots.list.length ? choices("time", "Available times (India time)", slots.list, "sm:grid-cols-4")
-                  : <p className="error">No times are free on that date. Please choose another.</p>
-                ) : (
-                  choices("timePreference", "Preferred time", TIME_PREFERENCES, "sm:grid-cols-3")
-                )}
-                <p className="text-muted">This is a request. It's confirmed only when our team confirms it with you.</p>
-              </>
+              <div className="booking-picker">
+                <div>
+                  <p className="label" id="date-label">Choose a day</p>
+                  <BookingCalendar
+                    value={v.date}
+                    min={props.minDate}
+                    max={props.maxDate}
+                    workingDays={props.slotBooking ? props.workingDays : undefined}
+                    blocked={props.slotBooking ? props.blockedDates : ""}
+                    invalid={Boolean(errors.date)}
+                    describedBy={errors.date ? "date-error" : undefined}
+                    onChange={(date) => { set("date", date); if (v.time) set("time", ""); }}
+                  />
+                  {err("date")}
+                </div>
+                <div>
+                  <p className="label">{props.slotBooking ? "Choose a time" : "Preferred time"}{props.slotBooking && <span className="font-normal text-muted"> (India time)</span>}</p>
+                  {props.slotBooking ? (
+                    !v.date ? <p className="booking-hint">Pick a day first and the free times appear here.</p>
+                    : !slots ? <p className="booking-hint">Loading times…</p>
+                    : slots.list.length ? (
+                      <fieldset>
+                        <legend className="sr-only">Available times</legend>
+                        <div className="booking-slots">
+                          {slots.list.map((t) => (
+                            <label key={t} className="slot">
+                              <input type="radio" name="time" value={t} checked={v.time === t} onChange={() => set("time", t)} aria-describedby={errors.time ? "time-error" : undefined} />
+                              <span>{clock12(t)}</span>
+                            </label>
+                          ))}
+                        </div>
+                        {err("time")}
+                      </fieldset>
+                    ) : <p className="error">No times are free on that date. Please choose another.</p>
+                  ) : (
+                    <fieldset>
+                      <legend className="sr-only">Preferred time</legend>
+                      <div className="grid gap-2.5">
+                        {TIME_PREFERENCES.map((o, i) => (
+                          <label key={o} className="choice choice-row">
+                            <input type="radio" name="timePreference" value={o} checked={v.timePreference === o} onChange={() => set("timePreference", o)} aria-describedby={errors.timePreference ? "timePreference-error" : undefined} />
+                            <span className="choice-tile__icon">{TIME_ICON[i]}</span>
+                            {o}
+                          </label>
+                        ))}
+                      </div>
+                      {err("timePreference")}
+                    </fieldset>
+                  )}
+                  {v.date && (v.time || v.timePreference) && (
+                    <div className="booking-summary" aria-live="polite">
+                      <p className="booking-ticket__label">Your request</p>
+                      <p className="booking-ticket__value">{day(v.date)}, {v.time ? clock12(v.time) : v.timePreference}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
             )}
+            {v.wantsAppointment && <p className="text-sm text-muted">This is a request. It's confirmed only when our team confirms it with you. The consultation is free.</p>}
           </>
         )}
 
         {step === 6 && (
           <>
-            <dl className="grid gap-x-6 rounded-lg bg-ivory p-4 text-[.95rem] sm:grid-cols-2">
+            <dl className="grid gap-x-6 rounded-2xl bg-ivory p-4 text-[.95rem] sm:grid-cols-2">
               {([
                 [0, "Service", v.service ? serviceLabel(v.service) : ""],
                 [1, "Property", [v.propertyType, v.projectStatus].filter(Boolean).join(", ")],
                 [2, "Location", [v.locality, v.city, v.pin].filter(Boolean).join(", ")],
                 [3, "Budget", v.budget],
                 [4, "Preferences", [v.styles.join(", "), v.areaSqft && `${v.areaSqft} sq ft`, files.length ? `${files.length} file${files.length > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ")],
-                [5, "Consultation", v.wantsAppointment ? `${v.date ? day(v.date) : ""} ${v.time || v.timePreference}` : "Call me back"],
+                [5, "Consultation", v.wantsAppointment ? `${v.date ? day(v.date) : ""} ${v.time ? clock12(v.time) : v.timePreference}` : "Call me back"],
               ] as const).map(([at, label, value]) => (
                 <div key={label} className="flex items-baseline justify-between gap-2 py-1">
                   <div><dt className="inline font-semibold">{label}: </dt><dd className="inline">{value || "Not given"}</dd></div>
@@ -397,7 +491,7 @@ export function EnquiryForm(props: Props) {
 
       {formError && <p role="alert" className="error mt-4">{formError}</p>}
 
-      <div className="mt-7 flex justify-between gap-3">
+      <div className="mt-8 flex justify-between gap-3 border-t border-line pt-6">
         {step > 0 ? <WaterButton type="button" className="btn btn-secondary" onClick={() => { setErrors({}); go(step - 1); }}>Back</WaterButton> : <span />}
         <WaterButton type="submit" className="btn btn-primary min-w-36" disabled={sending}>
           {step < STEPS.length - 1 ? "Continue" : sending ? "Sending…" : "Send enquiry"}

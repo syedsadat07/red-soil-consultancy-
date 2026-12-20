@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Libre_Baskerville } from "next/font/google";
+import { DM_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter", display: "swap" });
-// A classic serif, used only for the home page title.
-const baskerville = Libre_Baskerville({ weight: "400", subsets: ["latin"], variable: "--font-serif", display: "swap" });
+// DM Sans for body text and menus: clean and friendly. Playfair Display for headings: an elegant serif that suits interiors.
+const sans = DM_Sans({ subsets: ["latin", "latin-ext"], variable: "--font-sans-body", display: "swap" });
+const serif = Playfair_Display({ subsets: ["latin", "latin-ext"], variable: "--font-serif-display", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
@@ -13,11 +13,11 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: "Red Soil", locale: "en_IN" },
 };
 
-export const viewport: Viewport = { themeColor: "#f5f5f7" };
+export const viewport: Viewport = { themeColor: "#f9f8f5" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={`${inter.variable} ${baskerville.variable}`}>
+    <html lang="en-IN" className={`${sans.variable} ${serif.variable}`}>
       <body>{children}</body>
     </html>
   );

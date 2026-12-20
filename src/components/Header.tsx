@@ -19,10 +19,15 @@ export function Header({ phone, whatsapp }: { phone: string; whatsapp: string })
 
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    const check = () => setScrolled(window.scrollY > 8);
+    // On desktop the header stays at the top of the page and scrolls away, so only phones and tablets track the scroll.
+    const check = () => setScrolled(window.scrollY > 8 && !window.matchMedia("(min-width: 80rem)").matches);
     check();
     window.addEventListener("scroll", check, { passive: true });
-    return () => window.removeEventListener("scroll", check);
+    window.addEventListener("resize", check);
+    return () => {
+      window.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+    };
   }, []);
   // Over the home page's photos the bar is clear with white lettering, until the page moves or the menu opens.
   const clear = pathname === "/" && !scrolled && !open;
@@ -45,7 +50,7 @@ export function Header({ phone, whatsapp }: { phone: string; whatsapp: string })
   ));
 
   return (
-    <header className={`sticky top-0 z-40 border-b transition-colors duration-300 ${clear ? "border-transparent bg-transparent text-white" : "border-line bg-ivory/75 backdrop-blur-md"}`}>
+    <header className={`sticky top-0 z-40 border-b xl:relative transition-colors duration-300 ${clear ? "border-transparent bg-transparent text-white" : "border-line bg-ivory/75 backdrop-blur-md"}`}>
       <div className="wrap flex h-[4.75rem] items-center justify-between gap-4">
         <Link href="/" className="shrink-0" aria-label="Red Soil home">
           {/* White lettering while the bar is clear over the videos, black once it turns light. */}

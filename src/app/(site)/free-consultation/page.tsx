@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ConsultHero } from "@/components/ConsultHero";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { SERVICE_FORM, SERVICE_IDS, type ServiceId } from "@/lib/options";
 import { publicPartners } from "@/lib/partners";
@@ -21,16 +22,14 @@ export default async function FreeConsultation({ searchParams }: { searchParams:
   const partner = str(q.partner) ? (await publicPartners()).find((p) => p.slug === str(q.partner)) : undefined;
 
   return (
-    <div className="bg-ivory">
-      <div className="wrap grid gap-8 py-10 lg:grid-cols-[1fr_1.6fr] lg:py-14">
-        <div>
-          <h1 className="h1">Start your project</h1>
-          <p className="lead mt-3">Share a few details about your requirement. Our team will understand your needs and help you find the right connection.</p>
+    <>
+      <ConsultHero responseTime={s.responseTime} />
+      <div className="bg-ivory">
+      <div id="book" className="wrap grid scroll-mt-6 gap-8 py-10 lg:grid-cols-[1.7fr_1fr] lg:items-start lg:py-16">
+        <div className="min-w-0">
           {partner && (
-            <p className="card mt-5 p-4">You're asking about <strong>{partner.brand_name}</strong>. We'll confirm with you before sharing any details with them.</p>
+            <p className="card mb-5 p-4">You're asking about <strong>{partner.brand_name}</strong>. We'll confirm with you before sharing any details with them.</p>
           )}
-          <p className="mt-5 hidden max-w-sm text-muted lg:block">You're under no obligation to choose a partner. Your details are shared with a partner only after you agree.</p>
-        </div>
         <EnquiryForm
           initialService={service}
           initialScope={scope}
@@ -41,8 +40,34 @@ export default async function FreeConsultation({ searchParams }: { searchParams:
           maxDate={addDays(todayIST(), 60)}
           whatsapp={s.whatsapp}
           responseTime={s.responseTime}
+          workingDays={s.workingDays}
+          blockedDates={s.blockedDates}
         />
+        </div>
+        <aside className="grid gap-5 lg:sticky lg:top-6" aria-label="About your consultation">
+          <div className="booking-card p-6">
+            <h2 className="h3">What happens next</h2>
+            <ol className="mt-4 grid gap-4">
+              {[
+                ["We call to confirm", "A short call to check your requirement and your chosen time."],
+                ["We shortlist partners", "Matched on service, locality, budget and availability."],
+                ["You compare and decide", "Meet them, review proposals and choose, or walk away."],
+              ].map(([t, d], i) => (
+                <li key={t} className="flex gap-3">
+                  <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-sand text-sm font-bold text-clay">{i + 1}</span>
+                  <p><strong className="block font-semibold">{t}</strong><span className="text-muted">{d}</span></p>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="rounded-[1.75rem] bg-ink p-6 text-ivory">
+            <h2 className="h3 text-white">Your details stay yours</h2>
+            <p className="mt-2 text-ivory/80">You're under no obligation to choose a partner. Your details are shared with a partner only after you agree.</p>
+            {s.whatsapp && <a className="link mt-4 inline-block !text-soil" target="_blank" rel="noreferrer" href={`https://wa.me/${s.whatsapp.replace(/\D/g, "")}`}>Prefer to chat? Message us on WhatsApp</a>}
+          </div>
+        </aside>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

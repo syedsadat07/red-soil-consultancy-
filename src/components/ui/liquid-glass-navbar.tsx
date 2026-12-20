@@ -62,7 +62,7 @@ const PAD = 14 // canvas bleed around the pill, for shadows and ripples
 
 /* ---------- styles ---------- */
 const NIMBUS_CSS = `
-.nimbus-nav{--n-tint:rgba(255,255,255,.14);--n-fg:#0B132B;--n-fg-soft:rgba(11,19,43,.6);--n-rim:rgba(255,255,255,.7);
+.nimbus-nav{--n-tint:rgba(255,255,255,.14);--n-fg:#1F1A16;--n-fg-soft:rgba(31,26,22,.62);--n-rim:rgba(255,255,255,.7);
   position:relative;display:inline-flex;align-items:center;gap:2px;padding:6px;border-radius:999px;isolation:isolate;
   font-family:inherit;-webkit-font-smoothing:antialiased;user-select:none;-webkit-tap-highlight-color:transparent}
 .nimbus-nav[data-tone="dark"]{--n-tint:rgba(10,18,40,.26);--n-fg:#F1F7FF;--n-fg-soft:rgba(241,247,255,.8);--n-rim:rgba(255,255,255,.34)}
@@ -78,7 +78,7 @@ const NIMBUS_CSS = `
 .nimbus-item{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--n-fg-soft);
   font-family:inherit;font-weight:500;font-size:14px;line-height:1;letter-spacing:-.01em;text-decoration:none;white-space:nowrap;cursor:pointer;transition:color .25s}
 .nimbus-item:hover,.nimbus-item[aria-current="page"]{color:var(--n-fg)}
-.nimbus-item:focus-visible{outline:2px solid #00A2FF;outline-offset:2px}
+.nimbus-item:focus-visible{outline:2px solid #C49A63;outline-offset:2px}
 .nimbus-nav[data-variant="dock"]{display:flex;width:100%;max-width:720px;gap:0}
 .nimbus-nav[data-variant="dock"] .nimbus-item{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:5px;height:52px;padding:0 2px;font-size:clamp(9.5px,2.8vw,11.5px)}
 @media (max-width:639px){

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PartnerCard } from "@/components/PartnerCard";
-import { Room3D } from "@/components/Room3D";
+import { Photo } from "@/components/Photos";
+import { InteriorGallery } from "@/components/PhotoSections";
 import { FinalCta, PageHead } from "@/components/Sections";
 import { publicPartners } from "@/lib/partners";
 import { WaterButton } from "@/components/ui/water-ripple-button";
@@ -27,13 +28,15 @@ export default async function Interiors() {
       <PageHead
         title="Home interiors, matched to your budget"
         intro="Whether you are planning, waiting for possession or ready to execute, tell us about your home and we help you find designers who fit."
-        art={<Room3D service="home-interiors" label="A living room furnishing itself" className="aspect-[4/3] w-full" />}
+        art={<Photo name="livingLounge" eager drift className="aspect-[4/3] w-full" sizes="(min-width: 1024px) 40vw, 100vw" />}
       >
         <WaterButton href="/free-consultation?service=home-interiors" className="btn btn-primary" data-cta="interiors-head">Enquire now</WaterButton>
         <WaterButton href="/partners" className="btn btn-secondary">Compare partners</WaterButton>
       </PageHead>
 
-      <section className="wrap section">
+      <InteriorGallery />
+
+      <section className="wrap section pt-0">
         <h2 className="h2">What we can help you get designed</h2>
         <dl className="mt-8 grid gap-x-10 md:grid-cols-2">
           {WORK.map(([t, d]) => (

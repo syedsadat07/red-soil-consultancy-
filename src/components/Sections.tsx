@@ -86,10 +86,10 @@ export function Faqs({ items, heading = "Questions people ask us" }: { items: Fa
 
 export function FinalCta({ service }: { service?: string }) {
   return (
-    <section className="bg-ink text-ivory">
+    <section className="border-t border-line">
       <div className="wrap section flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
         <h2 className="h2 max-w-2xl">Let's find the right connection for your space or property.</h2>
-        <WaterButton href={`/free-consultation${service ? `?service=${service}` : ""}`} className="btn btn-sand shrink-0" data-cta="final">Start my project</WaterButton>
+        <WaterButton href={`/free-consultation${service ? `?service=${service}` : ""}`} className="btn btn-primary shrink-0" data-cta="final">Start my project</WaterButton>
       </div>
     </section>
   );
