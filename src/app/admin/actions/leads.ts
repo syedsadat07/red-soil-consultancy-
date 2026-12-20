@@ -7,6 +7,7 @@ import { json, one, query, tx } from "@/lib/db";
 import { day } from "@/lib/format";
 import { addActivity, newRef } from "@/lib/leads";
 import { notify } from "@/lib/notify";
+import { syncLeadToSheet } from "@/lib/sheets";
 import { newAccessToken } from "@/lib/private-files";
 import { siteUrl } from "@/lib/leads";
 import {
@@ -285,6 +286,7 @@ export async function createLead(f: FormData): Promise<ActionResult> {
     await addActivity(db, row.id, user.id, "System", `Lead added by ${user.name} from ${source}.`);
     return row.id;
   });
+  syncLeadToSheet(leadId);
   await audit(user, "lead created", "lead", leadId, source);
   refresh();
   redirect(`/admin/leads/${leadId}`);

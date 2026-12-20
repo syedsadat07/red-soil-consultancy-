@@ -41,6 +41,19 @@ Not built from that PRD yet: city/locality SEO pages, homeowner accounts with OT
 provider), studio self-service profile editing, reviews, messaging, cost calculator, AI design,
 quote-document comparison.
 
+## Leads in Google Sheets
+
+Each new lead (website form or added by staff in Admin) is also added as a row on the **Leads** tab
+of a Google Sheet. It is optional and never blocks an enquiry.
+
+1. In the sheet, open **Extensions → Apps Script** and paste `scripts/google-sheet-webhook.gs`.
+2. **Project Settings → Script properties**: add `SECRET` with a long random string.
+3. **Deploy → New deployment → Web app**, execute as **Me**, access **Anyone**. Copy the web app URL.
+4. Set `SHEETS_WEBHOOK_URL` (that URL) and `SHEETS_WEBHOOK_SECRET` (the same string) in `.env.local`
+   and on your host.
+
+Rows are added once per reference. Later status changes in the admin are not written back.
+
 ## A still site
 
 Nothing on the public site animates or scrolls smoothly: links jump straight to their target.

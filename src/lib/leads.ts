@@ -5,6 +5,7 @@ import { notify } from "./notify";
 import { CONSENT_TEXT, CONSENT_VERSION, normaliseMobile, serviceLabel } from "./options";
 import { newAccessToken } from "./private-files";
 import { getSettings } from "./settings";
+import { syncLeadToSheet } from "./sheets";
 import { day } from "./format";
 import { availableSlots, isWorkingDate, todayIST } from "./slots";
 import type { Enquiry, FieldErrors } from "./validation";
@@ -90,6 +91,7 @@ export async function createEnquiry(v: Enquiry, a: Attribution, key: string): Pr
     throw err;
   }
 
+  syncLeadToSheet(leadId);
   const when = v.wantsAppointment ? `\nRequested consultation: ${v.date} ${v.time || v.timePreference} (not yet confirmed)` : "";
   await notify(
     v.email,
