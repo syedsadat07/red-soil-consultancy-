@@ -15,7 +15,13 @@ async function connect(): Promise<Root> {
   let root: Root;
   if (process.env.DATABASE_URL) {
     const { default: postgres } = await import("postgres");
-    const sql = postgres(process.env.DATABASE_URL, { prepare: false, max: 5 });
+    const sql = postgres(process.env.DATABASE_URL, {
+      prepare: false, // required by the Supabase pooler
+      // Each serverless instance keeps one connection and lets go of it quickly, so many instances cannot use up the pooler.
+      max: process.env.VERCEL ? 1 : 5,
+      idle_timeout: process.env.VERCEL ? 10 : 30,
+      connect_timeout: 15,
+    });
     await sql.unsafe(SCHEMA);
     root = {
       query: async <T>(q: string, p: unknown[] = []) => (await sql.unsafe(q, p as never[])) as unknown as T[],
