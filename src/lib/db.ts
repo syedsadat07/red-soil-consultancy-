@@ -1,6 +1,7 @@
 // Postgres everywhere: a hosted database when DATABASE_URL is set (e.g. Supabase),
 // otherwise an embedded one stored in DATA_DIR. The SQL is identical for both.
 import "server-only";
+import { createHash } from "node:crypto";
 import { SCHEMA } from "./schema";
 import { seed } from "./seed";
 
@@ -16,13 +17,21 @@ async function connect(): Promise<Root> {
   if (process.env.DATABASE_URL) {
     const { default: postgres } = await import("postgres");
     const sql = postgres(process.env.DATABASE_URL, {
-      prepare: false, // required by the Supabase pooler
-      // Each serverless instance keeps one connection and lets go of it quickly, so many instances cannot use up the pooler.
-      max: process.env.VERCEL ? 1 : 5,
+      // Both are required by the Supabase transaction pooler (port 6543): no prepared statements, and
+      // one query at a time per connection. Pipelined queries hang there or get each other's rows.
+      prepare: false,
+      max_pipeline: 1,
+      max: process.env.VERCEL ? 3 : 5,
       idle_timeout: process.env.VERCEL ? 10 : 30,
       connect_timeout: 15,
     });
-    await sql.unsafe(SCHEMA);
+    // The schema runs only when it has changed, not on every cold start. Its hash is kept as a comment on
+    // the leads table; the lock makes servers that start together take turns.
+    const version = createHash("sha256").update(SCHEMA).digest("hex");
+    const [current] = await sql.unsafe("SELECT obj_description(to_regclass('public.leads'), 'pg_class') AS version");
+    if (current?.version !== version) {
+      await sql.unsafe(`BEGIN; SELECT pg_advisory_xact_lock(727001); ${SCHEMA}; COMMENT ON TABLE leads IS '${version}'; COMMIT;`);
+    }
     root = {
       query: async <T>(q: string, p: unknown[] = []) => (await sql.unsafe(q, p as never[])) as unknown as T[],
       tx: <T>(fn: (db: Db) => Promise<T>) =>
