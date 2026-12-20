@@ -79,6 +79,9 @@ capability, coverage and agreement checks are recorded.
 
 ## Going live
 
+For a new Vercel project: import this GitHub repo (Next.js preset), copy `.env.vercel.example` to
+`.env.vercel.local`, fill it in, and import it under Settings → Environment Variables before the first build.
+
 1. **Database.** Set `DATABASE_URL` to a hosted Postgres (Supabase: use the *Session pooler*
    string). Tables are created on first start. A serverless host such as Vercel **requires** this,
    because its local disk is not kept.
