@@ -8,7 +8,8 @@ import { QuoteBuilder, type QuoteDraft } from "@/components/QuoteBuilder";
 import { requireDesigner } from "@/lib/auth";
 import { one, query } from "@/lib/db";
 import { dateTime, day } from "@/lib/format";
-import { SERVICE_FORM, serviceLabel, type ServiceId } from "@/lib/options";
+import { detailFacts, scopeOptions } from "@/lib/booking";
+import { serviceLabel, type ServiceId } from "@/lib/options";
 import { leadFiles } from "@/lib/private-files";
 import { hundredthsText, rupees } from "@/lib/quote-math";
 import { withItems, type Quote } from "@/lib/workflow";
@@ -19,6 +20,7 @@ type Brief = {
   contact_shared_at: Date | null; homeowner_status: string; ref: string; name: string; mobile: string; email: string;
   service: string; scope: string[]; property_type: string; project_status: string; locality: string; city: string;
   budget: string; budget_flex: string; area_sqft: number | null; styles: string[]; lifestyle: string[]; message: string;
+  details: Record<string, string | string[]>;
 };
 
 const toDraft = (q?: Awaited<ReturnType<typeof withItems>>[number]): QuoteDraft => ({
@@ -35,7 +37,7 @@ export default async function StudioBrief({ params }: { params: Promise<{ id: st
   const b = await one<Brief>(
     `SELECT m.id AS match_id, m.lead_id, m.reason, m.partner_response, m.studio_note, m.shared_at, m.contact_shared_at, m.homeowner_status,
             l.ref, l.name, l.mobile, l.email, l.service, l.scope, l.property_type, l.project_status, l.locality, l.city, l.budget,
-            l.budget_flex, l.area_sqft, l.styles, l.lifestyle, l.message
+            l.budget_flex, l.area_sqft, l.styles, l.lifestyle, l.message, l.details
      FROM partner_matches m JOIN leads l ON l.id = m.lead_id
      WHERE m.id = $1 AND m.partner_id = $2 AND m.shared_at IS NOT NULL`, [matchId, user.partner_id]);
   if (!b) notFound();
@@ -52,9 +54,11 @@ export default async function StudioBrief({ params }: { params: Promise<{ id: st
     ["Service", serviceLabel(b.service)], ["Scope", b.scope.join(", ")],
     ["Property", [b.property_type, b.area_sqft && `${b.area_sqft} sq ft`].filter(Boolean).join(", ")], ["Status", b.project_status],
     ["Location", [b.locality, b.city].filter(Boolean).join(", ")], ["Budget", [b.budget, b.budget_flex].filter(Boolean).join(", ")],
-    ["Styles", b.styles.join(", ")], ["Plan around", b.lifestyle.join(", ")], ["Customer's notes", b.message],
+    ["Styles", b.styles.join(", ")], ["Plan around", b.lifestyle.join(", ")],
+    ...detailFacts(b.service, b.details, "partner"),
+    ["Customer's notes", b.message],
   ];
-  const sections = [...new Set([...b.scope, ...(SERVICE_FORM[b.service as ServiceId]?.scopes ?? []), "Civil and painting", "Lighting", "Design fee", "Logistics"])];
+  const sections = [...new Set([...b.scope, ...scopeOptions(b.service as ServiceId), "Civil and painting", "Lighting", "Design fee", "Logistics"])];
 
   return (
     <>

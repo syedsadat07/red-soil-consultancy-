@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { day, priceRange } from "@/lib/format";
-import { BUDGETS, MAX_COMPARE } from "@/lib/options";
+import { ALL_BUDGETS } from "@/lib/booking";
+import { MAX_COMPARE } from "@/lib/options";
 import type { PublicPartner } from "@/lib/partners";
 import { track } from "./Attribution";
 import { PartnerBadges, PartnerCard, PartnerLogo } from "./PartnerCard";
@@ -36,7 +37,7 @@ export function PartnerExplorer({ partners, initial }: { partners: PublicPartner
 
   const options = useMemo(() => ({
     location: unique(partners.flatMap((p) => [...p.areas, ...p.cities])),
-    budget: BUDGETS.filter((b) => partners.some((p) => p.budget_bands.includes(b))),
+    budget: ALL_BUDGETS.filter((b) => partners.some((p) => p.budget_bands.includes(b))),
     service: unique(partners.flatMap((p) => p.services)),
     speciality: unique(partners.flatMap((p) => p.specialities)),
   }), [partners]);

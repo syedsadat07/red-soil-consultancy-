@@ -25,6 +25,7 @@ export type Lead = {
   status: string; lost_reason: string; owner_id: number | null; owner_name: string | null; next_follow_up: string;
   first_contact_at: Date | null; qualified_at: Date | null; created_at: Date; updated_at: Date;
   area_sqft: number | null; styles: string[]; lifestyle: string[]; budget_flex: string;
+  details: Record<string, string | string[]>;
 };
 
 export async function getLead(user: User, id: number) {

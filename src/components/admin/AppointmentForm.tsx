@@ -6,13 +6,14 @@ import { WaterButton } from "@/components/ui/water-ripple-button";
 
 export type Appointment = {
   id: number; lead_id: number; date: string; time: string; time_preference: string; status: string;
-  assigned_id: number | null; notes: string; outcome: string;
+  assigned_id: number | null; notes: string; outcome: string; mode: string;
 };
 
 export function AppointmentForm({ a, people, canAssign }: { a: Appointment; people: { id: number; name: string }[]; canAssign: boolean }) {
   return (
     <ActionForm action={updateAppointment} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <input type="hidden" name="appointmentId" value={a.id} />
+      {a.mode && <p className="col-span-full text-sm text-muted">Customer asked for: <strong className="text-ink">{a.mode}</strong></p>}
       <Field label="Date"><input type="date" name="date" defaultValue={a.date} className="field" required /></Field>
       <Field label={a.time_preference ? `Time (asked: ${a.time_preference})` : "Time"}><input type="time" name="time" defaultValue={a.time} className="field" /></Field>
       <Field label="Status"><select name="status" defaultValue={a.status} key={a.status} className="field">{APPOINTMENT_STATUSES.map((s) => <option key={s}>{s}</option>)}</select></Field>

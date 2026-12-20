@@ -1,6 +1,7 @@
 // One set of enquiry rules, used by the form in the browser and by the server.
 import { z } from "zod";
-import { BUDGET_FLEX, BUDGETS, LIFESTYLE, MOBILE_RE, STYLES, SERVICE_FORM, SERVICE_IDS, normaliseMobile, type ServiceId } from "./options";
+import { stepErrors as bookingErrors, SERVICE_STEPS, type FieldErrors } from "./booking";
+import { LIFESTYLE, MOBILE_RE, SERVICE_IDS, STYLES, normaliseMobile } from "./options";
 
 const text = (max: number) => z.string().trim().max(max, `Keep this under ${max} characters.`).default("");
 
@@ -8,15 +9,18 @@ export const enquirySchema = z.object({
   service: z.enum(SERVICE_IDS, { error: "Choose a service to continue." }),
   propertyType: text(40),
   projectStatus: text(40),
-  scope: z.array(z.string().max(40)).max(10).default([]),
-  locality: text(80),
+  scope: z.array(z.string().max(40)).max(12).default([]),
+  locality: text(250),
   city: text(60),
   pin: text(10),
-  budget: text(40),
+  budget: text(60),
   budgetFlex: text(40),
   areaSqft: text(6),
   styles: z.array(z.enum(STYLES)).max(STYLES.length).default([]),
   lifestyle: z.array(z.enum(LIFESTYLE)).max(LIFESTYLE.length).default([]),
+  /** Answers that are specific to one service. Unknown keys are dropped before saving. */
+  details: z.record(z.string().max(30), z.union([z.string().max(1500), z.array(z.string().max(80)).max(12)])).default({}),
+  consultType: text(40),
   wantsAppointment: z.boolean().default(false),
   date: text(10),
   time: text(5),
@@ -30,35 +34,13 @@ export const enquirySchema = z.object({
 
 export type EnquiryInput = z.input<typeof enquirySchema>;
 export type Enquiry = z.output<typeof enquirySchema>;
-export type FieldErrors = Record<string, string>;
+export type { FieldErrors };
 
-export const STEPS = ["Service", "Property", "Location", "Budget", "Preferences", "Consultation", "Your details"] as const;
+export const STEPS = SERVICE_STEPS;
 
 /** Errors for one step of the form (0-based). */
 export function stepErrors(step: number, v: Partial<Enquiry>): FieldErrors {
-  const e: FieldErrors = {};
-  const cfg = v.service ? SERVICE_FORM[v.service as ServiceId] : undefined;
-  if (step === 0 && !cfg) e.service = "Choose a service to continue.";
-  if (step === 1 && cfg) {
-    if (v.propertyType && !cfg.propertyTypes.includes(v.propertyType)) e.propertyType = "Choose one of the listed property types.";
-    else if (cfg.propertyRequired && !v.propertyType) e.propertyType = "Choose a property type.";
-    if (v.projectStatus && !cfg.statuses.includes(v.projectStatus)) e.projectStatus = "Choose one of the listed options.";
-    else if (cfg.statusRequired && !v.projectStatus) e.projectStatus = "Choose where the project is right now.";
-  }
-  if (step === 2) {
-    if (!v.locality?.trim()) e.locality = "Enter your area or locality.";
-    if (!v.city?.trim()) e.city = "Enter your city.";
-    if (!/^[1-9]\d{5}$/.test(v.pin?.trim() ?? "")) e.pin = "Enter a 6-digit PIN code.";
-  }
-  if (step === 3 && !(BUDGETS as readonly string[]).includes(v.budget ?? "")) e.budget = "Choose a budget, or “Not decided”.";
-  if (step === 4) {
-    if (v.areaSqft && !/^[1-9]\d{1,5}$/.test(v.areaSqft.trim())) e.areaSqft = "Enter the area in square feet, as a whole number.";
-    if (v.budgetFlex && !(BUDGET_FLEX as readonly string[]).includes(v.budgetFlex)) e.budgetFlex = "Choose one of the listed options.";
-  }
-  if (step === 5 && v.wantsAppointment) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(v.date ?? "")) e.date = "Pick a date for your consultation.";
-    if (!v.time && !v.timePreference) e.time = "Pick a time that suits you.";
-  }
+  const e = bookingErrors(step, v);
   if (step === 6) {
     if ((v.name?.trim().length ?? 0) < 2) e.name = "Enter your full name.";
     if (!MOBILE_RE.test(normaliseMobile(v.mobile ?? ""))) e.mobile = "Enter a 10-digit Indian mobile number.";

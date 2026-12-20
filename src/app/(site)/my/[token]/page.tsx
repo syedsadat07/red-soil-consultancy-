@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { FileUploader } from "@/components/FileUploader";
 import { dateTime, day } from "@/lib/format";
+import { detailFacts } from "@/lib/booking";
 import { CONSULT_MODES, CONSULT_WINDOWS, serviceLabel } from "@/lib/options";
 import { leadFiles } from "@/lib/private-files";
 import { hundredthsText, rupees } from "@/lib/quote-math";
@@ -26,7 +27,7 @@ export default async function MyProject({ params }: Props) {
 
   const [matches, files, meetings] = await Promise.all([
     sentMatches(lead.id),
-    leadFiles(lead.id),
+    leadFiles(lead.id, { documents: true }),
     query<{ id: number; partner_id: number | null; date: string; time: string; time_preference: string; mode: string; status: string; studio_note: string }>(
       "SELECT id, partner_id, date, time, time_preference, mode, status, studio_note FROM appointments WHERE lead_id=$1 ORDER BY id DESC", [lead.id]),
   ]);
@@ -41,7 +42,7 @@ export default async function MyProject({ params }: Props) {
     ["Service", serviceLabel(lead.service)], ["Scope", lead.scope.join(", ")], ["Property", [lead.property_type, lead.area_sqft && `${lead.area_sqft} sq ft`].filter(Boolean).join(", ")],
     ["Status", lead.project_status], ["Location", [lead.locality, lead.city].filter(Boolean).join(", ")],
     ["Budget", [lead.budget, lead.budget_flex].filter(Boolean).join(", ")], ["Styles", lead.styles.join(", ")],
-    ["Plan around", lead.lifestyle.join(", ")], ["Notes", lead.message],
+    ["Plan around", lead.lifestyle.join(", ")], ...detailFacts(lead.service, lead.details, "customer"), ["Notes", lead.message],
   ];
 
   return (

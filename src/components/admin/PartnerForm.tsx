@@ -1,6 +1,7 @@
 import { savePartner } from "@/app/admin/actions/partners";
+import { BUDGET_BANDS } from "@/lib/booking";
 import {
-  AGREEMENT_STATUSES, BUDGETS, PARTNER_SERVICES, PRICE_BASES, PROJECT_TYPES, SPECIALITIES, VERIFICATION_CHECKS,
+  AGREEMENT_STATUSES, PARTNER_AVAILABILITY, PARTNER_SERVICES, PARTNER_STATUSES, PRICE_BASES, PROJECT_TYPES, SERVICES, SPECIALITIES, VERIFICATION_CHECKS,
 } from "@/lib/options";
 import type { Partner } from "@/lib/partners";
 import { ActionForm } from "./ActionForm";
@@ -26,12 +27,15 @@ export function PartnerForm({ p }: { p?: Partner }) {
           {input("brandName", "Brand or company name", p?.brand_name, { required: true })}
           {input("shortDescription", "Short introduction", p?.short_description, { maxLength: 200 })}
           <Field label="Full description" wide><textarea name="description" rows={5} defaultValue={p?.description} className="field" /></Field>
-          {group("Services", <Checks name="services" options={PARTNER_SERVICES} selected={p?.services ?? []} />)}
+          {group("Service categories (which of the four booking services they handle)", <Checks name="categories" options={SERVICES.map((s) => ({ id: s.id, label: s.label }))} selected={p?.categories ?? []} />)}
+          {group("Services offered", <Checks name="services" options={PARTNER_SERVICES} selected={p?.services ?? []} />)}
           {group("Specialities and design styles", <Checks name="specialities" options={SPECIALITIES} selected={p?.specialities ?? []} />)}
           {group("Project types", <Checks name="projectTypes" options={PROJECT_TYPES} selected={p?.project_types ?? []} />)}
-          {group("Customer budgets they take on", <Checks name="budgetBands" options={BUDGETS.slice(0, -1)} selected={p?.budget_bands ?? []} />)}
+          {group("Budgets they take on: interiors and renovation", <Checks name="budgetBands" options={[...new Set([...BUDGET_BANDS.interiors, ...BUDGET_BANDS.renovation])]} selected={p?.budget_bands ?? []} />)}
+          {group("Budgets they take on: buying and selling property", <Checks name="budgetBands" options={BUDGET_BANDS.property} selected={p?.budget_bands ?? []} />)}
           {input("areas", "Areas served (comma separated)", p?.areas.join(", "), { placeholder: "Whitefield, Sarjapur Road" })}
           {input("cities", "Cities served (comma separated)", p?.cities.join(", "), { placeholder: "Bengaluru" })}
+          {input("experience", "Experience", p?.experience, { placeholder: "e.g. 12 years, 300+ homes", maxLength: 120 })}
           {input("consultationMethods", "Consultation availability", p?.consultation_methods, { placeholder: "e.g. Studio visit, home visit" })}
           {input("website", "Website (https://)", p?.website, { type: "url" })}
           {input("social", "Social page (https://)", p?.social, { type: "url" })}
@@ -55,6 +59,8 @@ export function PartnerForm({ p }: { p?: Partner }) {
           {input("contactEmail", "Contact email", p?.contact_email, { type: "email" })}
           <Field label="Notes and commercial terms" wide><textarea name="internalNotes" rows={3} defaultValue={p?.internal_notes} className="field" /></Field>
           {group("Verification checks completed", <Checks name="verification" options={VERIFICATION_CHECKS} selected={p?.verification ?? []} />)}
+          <Field label="Partner status"><select name="status" defaultValue={p?.status ?? "Pending Verification"} key={p?.status} className="field">{PARTNER_STATUSES.map((s) => <option key={s}>{s}</option>)}</select></Field>
+          <Field label="Availability"><select name="availability" defaultValue={p?.availability ?? "Available"} key={p?.availability} className="field">{PARTNER_AVAILABILITY.map((s) => <option key={s}>{s}</option>)}</select></Field>
           <Field label="Agreement status"><select name="agreementStatus" defaultValue={p?.agreement_status ?? "Not started"} key={p?.agreement_status} className="field">{AGREEMENT_STATUSES.map((s) => <option key={s}>{s}</option>)}</select></Field>
         </div>
       </Panel>
@@ -65,7 +71,7 @@ export function PartnerForm({ p }: { p?: Partner }) {
           {flag("sponsored", "Sponsored: this placement is paid. It will be labelled on the website.", p?.sponsored)}
           {flag("published", "Published on the website", p?.published)}
         </div>
-        <p className="mt-2 text-sm text-muted">“Verified” shows only when identity, references, capability, coverage and agreement checks are all ticked.</p>
+        <p className="mt-2 text-sm text-muted">Only Verified or Active partners with a signed agreement are suggested for enquiries. “Verified” shows only when identity, references, capability, coverage and agreement checks are all ticked.</p>
         <WaterButton className="btn btn-primary mt-4">Save partner</WaterButton>
       </Panel>
     </ActionForm>

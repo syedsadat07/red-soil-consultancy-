@@ -1,4 +1,5 @@
 // Every fixed choice list in one place. Safe to import from client code.
+// The per-service booking questions live in booking.ts.
 
 export const SERVICES = [
   { id: "home-interiors", label: "Home Interiors", short: "Modular kitchens, wardrobes and full-home interiors.", href: "/home-interiors" },
@@ -11,83 +12,15 @@ export type ServiceId = (typeof SERVICES)[number]["id"];
 export const SERVICE_IDS = SERVICES.map((s) => s.id) as [ServiceId, ...ServiceId[]];
 export const serviceLabel = (id: string | null | undefined) => SERVICES.find((s) => s.id === id)?.label ?? id ?? "Not provided";
 
-export const PROPERTY_TYPES = ["1 BHK", "2 BHK", "3 BHK", "4 BHK / Villa", "Commercial Property", "Plot / Land"] as const;
+/** Older answers, kept so leads taken before the per-service forms still validate and display. */
+export const LEGACY_PROPERTY_TYPES = ["1 BHK", "2 BHK", "3 BHK", "4 BHK / Villa", "Commercial Property", "Plot / Land"] as const;
+export const LEGACY_BUDGETS = ["Below ₹3 Lakhs", "₹3–5 Lakhs", "₹5–10 Lakhs", "₹10–20 Lakhs", "₹20–30 Lakhs", "Above ₹30 Lakhs", "Not decided"] as const;
 
-export const BUDGETS = [
-  "Below ₹3 Lakhs",
-  "₹3–5 Lakhs",
-  "₹5–10 Lakhs",
-  "₹10–20 Lakhs",
-  "₹20–30 Lakhs",
-  "Above ₹30 Lakhs",
-  "Not decided",
-] as const;
+/** What each service's customer can ask for. The same words are the partner "services", so the two can be matched. */
+export const INTERIOR_SCOPES = ["Complete Home Interiors", "Modular Kitchen", "Wardrobes", "Living Room", "Bedroom Interiors", "False Ceiling", "TV Unit", "Lighting", "Furniture", "Other"] as const;
+export const RENOVATION_SCOPES = ["Kitchen Renovation", "Bathroom Renovation", "Complete Home Renovation", "Painting", "Electrical Work", "Plumbing Work", "Flooring & Tiling", "Civil Work", "False Ceiling", "Waterproofing", "Other"] as const;
 
-export const BUILD_STATUS = ["Ready for execution", "Possession received", "Under construction", "Planning stage"] as const;
-
-/** Follow-up questions that change with the service chosen. */
-export const SERVICE_FORM: Record<
-  ServiceId,
-  {
-    propertyQuestion: string;
-    propertyTypes: readonly string[];
-    propertyRequired: boolean;
-    statusQuestion: string;
-    statuses: readonly string[];
-    statusRequired: boolean;
-    scopeQuestion?: string;
-    scopes?: readonly string[];
-    budgetQuestion: string;
-    locationQuestion: string;
-  }
-> = {
-  "home-interiors": {
-    propertyQuestion: "What type of property is it?",
-    propertyTypes: PROPERTY_TYPES.slice(0, 5),
-    propertyRequired: true,
-    statusQuestion: "Where is the project right now?",
-    statuses: BUILD_STATUS,
-    statusRequired: true,
-    scopeQuestion: "What do you need designed?",
-    scopes: ["Full home", "Modular kitchen", "Wardrobes", "Bedrooms", "Living room"],
-    budgetQuestion: "What budget do you have in mind?",
-    locationQuestion: "Where is the home?",
-  },
-  "home-renovation": {
-    propertyQuestion: "What type of property is it?",
-    propertyTypes: PROPERTY_TYPES.slice(0, 5),
-    propertyRequired: true,
-    statusQuestion: "Where is the project right now?",
-    statuses: BUILD_STATUS,
-    statusRequired: true,
-    scopeQuestion: "What needs work?",
-    scopes: ["Complete renovation", "Kitchen", "Bathroom", "Painting", "Civil work", "Electrical work"],
-    budgetQuestion: "What budget do you have in mind?",
-    locationQuestion: "Where is the property?",
-  },
-  "buy-property": {
-    propertyQuestion: "What are you looking to buy?",
-    propertyTypes: PROPERTY_TYPES,
-    propertyRequired: true,
-    statusQuestion: "When do you plan to buy?",
-    statuses: ["Ready to buy now", "Within 6 months", "Just exploring"],
-    statusRequired: false,
-    budgetQuestion: "What is your purchase budget?",
-    locationQuestion: "Where would you like to buy?",
-  },
-  "sell-property": {
-    propertyQuestion: "What are you selling?",
-    propertyTypes: PROPERTY_TYPES,
-    propertyRequired: true,
-    statusQuestion: "When do you plan to sell?",
-    statuses: ["Ready to sell now", "Within 6 months", "Just exploring"],
-    statusRequired: false,
-    budgetQuestion: "What price do you expect?",
-    locationQuestion: "Where is the property?",
-  },
-};
-
-export const STYLES = ["Modern", "Contemporary", "Minimal", "Traditional", "Luxury", "Industrial", "Scandinavian", "Eclectic", "Not sure yet"] as const;
+export const STYLES = ["Modern", "Contemporary", "Minimalist", "Traditional", "Luxury", "Not Sure"] as const;
 export const LIFESTYLE = ["Children at home", "Elderly residents", "Pets", "Accessibility needs", "Lots of storage", "Low maintenance", "Vastu preference", "Sustainable materials"] as const;
 export const BUDGET_FLEX = ["Fixed", "Somewhat flexible", "Open to guidance"] as const;
 
@@ -97,20 +30,43 @@ export const CONSENT_VERSION = "2026-12-v2";
 export const CONSENT_TEXT =
   "I agree that Red Soil may contact me about this enquiry and may send my project brief, without my name, phone number or email, to suitable partner studios. My contact details go to a studio only when I choose to share them. I have read the Privacy Policy.";
 
+/** The enquiry lifecycle, in the order a typical enquiry moves through it. */
 export const LEAD_STATUSES = [
-  "New",
-  "Attempted Contact",
+  "New Enquiry",
+  "Contact Pending",
   "Contacted",
-  "Qualified",
+  "Not Reachable",
+  "Requirement Verified",
+  "Partner Matching",
   "Partner Shortlisted",
-  "Customer Approved",
-  "Visit Scheduled",
-  "Proposal Received",
-  "Won",
+  "Awaiting Customer Approval",
+  "Partner Assigned",
+  "Consultation Scheduled",
+  "Consultation Completed",
+  "Proposal Shared",
+  "Negotiation",
+  "Converted",
   "Lost",
-  "Handover",
+  "Cancelled",
+  "Invalid Enquiry",
   "Closed",
 ] as const;
+export type LeadStatus = (typeof LEAD_STATUSES)[number];
+
+/** Finished enquiries: they leave follow-up lists and the "open lead" duplicate check. */
+export const CLOSED_STATUSES = ["Lost", "Cancelled", "Invalid Enquiry", "Closed"] as const;
+/** Statuses reached before anyone has tried to reach the customer. */
+export const NOT_YET_CONTACTED = ["New Enquiry", "Contact Pending", "Invalid Enquiry"] as const;
+/** Statuses that mean the requirement has been checked with the customer. */
+export const QUALIFIED_STATUSES = [
+  "Requirement Verified", "Partner Matching", "Partner Shortlisted", "Awaiting Customer Approval", "Partner Assigned",
+  "Consultation Scheduled", "Consultation Completed", "Proposal Shared", "Negotiation", "Converted",
+] as const;
+export const CONVERTED_STATUS = "Converted";
+/** A reason is recorded when an enquiry ends in one of these. */
+export const REASON_STATUSES = ["Lost", "Cancelled"] as const;
+/** For fixed SQL lists. Only ever pass the constants above. */
+export const sqlList = (values: readonly string[]) => values.map((v) => `'${v.replace(/'/g, "''")}'`).join(", ");
 
 export const LOST_REASONS = [
   "Unreachable",
@@ -119,6 +75,8 @@ export const LOST_REASONS = [
   "Duplicate",
   "Customer postponed",
   "Customer not interested",
+  "Cancelled by customer",
+  "Chose another provider",
   "Unqualified",
   "Other",
 ] as const;
@@ -156,17 +114,12 @@ export const ROLES = {
 export type Role = keyof typeof ROLES;
 
 export const SPECIALITIES = ["Modern", "Minimal", "Contemporary", "Traditional", "Luxury", "Budget-friendly"] as const;
-export const PARTNER_SERVICES = [
-  "Full home interiors",
-  "Modular kitchen",
-  "Wardrobes",
-  "Bedrooms",
-  "Living room",
-  "Renovation",
-  "Painting",
-  "Civil and electrical",
-  "Real estate assistance",
-] as const;
+export const PARTNER_SERVICES: readonly string[] = [
+  ...new Set([
+    ...INTERIOR_SCOPES, ...RENOVATION_SCOPES,
+    "Buyer representation", "Seller representation", "Property listings", "Site visits and inspections",
+  ]),
+].filter((s) => s !== "Other");
 export const PROJECT_TYPES = ["Apartment", "Villa", "Independent house", "Commercial"] as const;
 export const PRICE_BASES = ["per square foot", "per room", "per project"] as const;
 export const AGREEMENT_STATUSES = ["Not started", "In discussion", "Signed", "Ended"] as const;
@@ -179,6 +132,10 @@ export const VERIFICATION_CHECKS = [
   { id: "agreement", label: "Agreement reviewed" },
 ] as const;
 export const MAX_COMPARE = 4;
+export const PARTNER_STATUSES = ["Pending Verification", "Verified", "Active", "Inactive", "Suspended"] as const;
+/** Only partners in these statuses can be matched to a customer. */
+export const MATCHABLE_PARTNER_STATUSES = ["Verified", "Active"] as const;
+export const PARTNER_AVAILABILITY = ["Available", "Limited availability", "Not available"] as const;
 export const CONSULT_MODES = ["Phone or video call", "Studio visit", "Home visit"] as const;
 export const CONSULT_WINDOWS = ["Morning (10am–12pm)", "Afternoon (12–4pm)", "Evening (4–7pm)"] as const;
 

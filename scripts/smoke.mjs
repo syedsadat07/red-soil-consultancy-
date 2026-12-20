@@ -21,8 +21,9 @@ check("honeypot is rejected", (await post({ ...common, company: "x", service: "b
 
 if (process.argv.includes("--write")) {
   const good = {
-    ...common, service: "home-interiors", propertyType: "2 BHK", projectStatus: "Planning stage", scope: ["Wardrobes"],
-    locality: "Whitefield", city: "Bengaluru", pin: "560066", budget: "Not decided", wantsAppointment: false,
+    ...common, service: "home-interiors", propertyType: "Apartment / Flat", projectStatus: "Planning to Purchase", scope: ["Wardrobes"],
+    details: { bedrooms: "2 BHK", areaBand: "1,000–1,500 sq.ft." },
+    locality: "Whitefield", city: "Bengaluru", pin: "560066", budget: "₹3–5 Lakhs", wantsAppointment: false,
     name: "Smoke Test", mobile: "9000000001", consent: true, utm: { utm_source: "google" },
   };
   const first = await (await post(good)).json();

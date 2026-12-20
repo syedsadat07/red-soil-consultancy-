@@ -2,7 +2,7 @@ import { Bars, Panel, Stat, Title } from "@/components/admin/ui";
 import { leadScope } from "@/lib/admin";
 import { requireUser } from "@/lib/auth";
 import { one, query } from "@/lib/db";
-import { serviceLabel } from "@/lib/options";
+import { CONVERTED_STATUS, serviceLabel } from "@/lib/options";
 import { addDays, todayIST } from "@/lib/slots";
 import { WaterButton } from "@/components/ui/water-ripple-button";
 
@@ -23,7 +23,7 @@ export default async function Reports({ searchParams }: { searchParams: Search }
     `SELECT count(*)::int AS total,
        count(l.first_contact_at)::int AS contacted,
        count(l.qualified_at)::int AS qualified,
-       count(*) FILTER (WHERE l.status IN ('Won','Handover'))::int AS won,
+       count(*) FILTER (WHERE l.status = '${CONVERTED_STATUS}')::int AS won,
        percentile_cont(0.5) WITHIN GROUP (ORDER BY EXTRACT(EPOCH FROM (l.first_contact_at - l.created_at)) / 60)::float AS response,
        count(*) FILTER (WHERE EXISTS (SELECT 1 FROM appointments a WHERE a.lead_id=l.id))::int AS booked,
        count(*) FILTER (WHERE EXISTS (SELECT 1 FROM appointments a WHERE a.lead_id=l.id AND a.status='Completed'))::int AS completed,
@@ -47,7 +47,7 @@ export default async function Reports({ searchParams }: { searchParams: Search }
          count(m.shared_at)::int AS shared,
          count(*) FILTER (WHERE m.partner_response='accepted')::int AS accepted,
          count(*) FILTER (WHERE m.proposal_received)::int AS proposals,
-         count(*) FILTER (WHERE l.status IN ('Won','Handover') AND m.proposal_received)::int AS won,
+         count(*) FILTER (WHERE l.status = '${CONVERTED_STATUS}' AND m.proposal_received)::int AS won,
          COALESCE(sum(m.commission_amount),0)::int AS commission,
          COALESCE(sum(m.commission_amount) FILTER (WHERE m.commission_status='Received'),0)::int AS received
        FROM partner_matches m JOIN partners p ON p.id=m.partner_id JOIN leads l ON l.id=m.lead_id
@@ -58,11 +58,11 @@ export default async function Reports({ searchParams }: { searchParams: Search }
   const answered = partners.reduce((s, p) => s + p.shared, 0);
   const accepted = partners.reduce((s, p) => s + p.accepted, 0);
   const inr = (v: number) => `₹${v.toLocaleString("en-IN")}`;
-  const headers = ["Partner", "Shortlisted", "Customer approved", "Shared", "Accepted", "Proposals", "Won with proposal", ...(user.role === "super_admin" ? ["Commission", "Received"] : [])];
+  const headers = ["Partner", "Shortlisted", "Customer approved", "Shared", "Accepted", "Proposals", "Converted with proposal", ...(user.role === "super_admin" ? ["Commission", "Received"] : [])];
 
   return (
     <>
-      <Title>Reports</Title>
+      <Title action={<a href={`/admin/leads/export?from=${from}&to=${to}`} className="btn btn-secondary btn-sm">Export enquiries (CSV)</a>}>Reports</Title>
       <form className="card mb-4 flex flex-wrap items-end gap-3 p-4">
         <label><span className="label text-sm">From</span><input type="date" name="from" defaultValue={from} className="field" /></label>
         <label><span className="label text-sm">To</span><input type="date" name="to" defaultValue={to} className="field" /></label>
@@ -77,7 +77,7 @@ export default async function Reports({ searchParams }: { searchParams: Search }
         <Stat label="Consultation completion" value={pct(num("completed"), num("booked"))} hint={`${num("completed")} completed`} />
         <Stat label="Partner acceptance" value={pct(accepted, answered)} hint={`${accepted} of ${answered} introductions`} />
         <Stat label="Proposal rate" value={pct(num("proposals"), num("introduced"))} hint="of introduced leads" />
-        <Stat label="Conversion rate" value={pct(num("won"), num("total"))} hint={`${num("won")} won`} />
+        <Stat label="Conversion rate" value={pct(num("won"), num("total"))} hint={`${num("won")} converted`} />
       </div>
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
         <Panel title="Enquiries by source"><Bars rows={bySource} /></Panel>

@@ -42,8 +42,8 @@ export async function applyAsStudio(f: FormData): Promise<ActionResult> {
   if (await one("SELECT 1 FROM partners WHERE slug = $1", [slug])) slug = `${slug}-${Date.now().toString(36)}`;
   const notes = `Applied online ${new Date().toISOString().slice(0, 10)}. Years in business: ${v.years || "not given"}. Minimum project: ${minimum ? `₹${minimum}` : "not given"}.\n${v.about}`;
   const [row] = await query<{ id: number }>(
-    `INSERT INTO partners (slug, brand_name, short_description, services, specialities, areas, cities, website, contact_person, contact_phone, contact_email, internal_notes)
-     VALUES ($1,$2,'',$3::text::jsonb,$4::text::jsonb,$5::text::jsonb,$6::text::jsonb,$7,$8,$9,$10,$11) RETURNING id`,
+    `INSERT INTO partners (slug, brand_name, short_description, services, specialities, areas, cities, website, contact_person, contact_phone, contact_email, internal_notes, categories, status)
+     VALUES ($1,$2,'',$3::text::jsonb,$4::text::jsonb,$5::text::jsonb,$6::text::jsonb,$7,$8,$9,$10,$11,'["home-interiors"]'::jsonb,'Pending Verification') RETURNING id`,
     [slug, v.studio, json(services), json(styles), json(v.areas.split(",").map((a) => a.trim()).filter(Boolean).slice(0, 30)), json([v.city]), v.website, v.owner, mobile, v.email, notes]);
   await audit(null, "studio applied", "partner", row.id, v.studio);
   await notify((await getSettings()).notifyEmail, `New studio application: ${v.studio}`, `${v.owner} applied to list ${v.studio} (${v.city}). Review it under Admin, Partners.`);

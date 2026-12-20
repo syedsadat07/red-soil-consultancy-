@@ -58,6 +58,7 @@ export default async function Appointments({ searchParams }: { searchParams: Sea
                   <strong>{a.time || a.time_preference}</strong>
                   <Link href={`/admin/leads/${a.lead_id}`} className="link">{a.name} ({a.ref})</Link>
                   <span>{serviceLabel(a.service)}</span>
+                  {a.mode && <span>{a.mode}</span>}
                   <span>{a.mobile}</span>
                   <Badge tone={a.status === "Requested" ? "warn" : a.status === "Cancelled" || a.status === "No Show" ? "bad" : "good"}>{a.status}</Badge>
                   <span className="text-muted">{a.assigned_name ?? "Unassigned"}</span>

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { audit, getLead, type Lead } from "@/lib/admin";
 import { requireUser, type User } from "@/lib/auth";
 import { json, one, query, tx } from "@/lib/db";
+import { ALL_BUDGETS, ALL_PROPERTY_TYPES } from "@/lib/booking";
 import { day } from "@/lib/format";
 import { addActivity, newRef } from "@/lib/leads";
 import { notify } from "@/lib/notify";
@@ -11,8 +12,8 @@ import { syncLeadToSheet } from "@/lib/sheets";
 import { newAccessToken } from "@/lib/private-files";
 import { siteUrl } from "@/lib/leads";
 import {
-  ACTIVITY_TYPES, APPOINTMENT_STATUSES, BUDGETS, CONSENT_VERSION, LEAD_SOURCES, LEAD_STATUSES, LOST_REASONS,
-  MOBILE_RE, PROPERTY_TYPES, SERVICE_IDS, normaliseMobile, serviceLabel,
+  ACTIVITY_TYPES, APPOINTMENT_STATUSES, CLOSED_STATUSES, CONSENT_VERSION, LEAD_SOURCES, LEAD_STATUSES, LOST_REASONS, NOT_YET_CONTACTED,
+  QUALIFIED_STATUSES, REASON_STATUSES, MOBILE_RE, SERVICE_IDS, normaliseMobile, serviceLabel, sqlList, type LeadStatus,
 } from "@/lib/options";
 import { id, isDate, isTime, oneOf, str, type ActionResult } from "./shared";
 
@@ -25,6 +26,17 @@ async function access(f: FormData, permission: "leads" | "appointments" = "leads
 }
 
 const touch = (leadId: number) => query("UPDATE leads SET updated_at = now() WHERE id = $1", [leadId]);
+const isIn = (list: readonly string[], value: string) => list.includes(value);
+
+/** Moves an enquiry forward when something happens to it (a shortlist, an approval, a meeting). Never backwards, never once it has ended. */
+async function advance(user: User, lead: { id: number; status: string }, target: LeadStatus) {
+  if (isIn(CLOSED_STATUSES, lead.status) || LEAD_STATUSES.indexOf(lead.status as LeadStatus) >= LEAD_STATUSES.indexOf(target)) return;
+  await query(
+    `UPDATE leads SET status = $2, updated_at = now(), first_contact_at = COALESCE(first_contact_at, now()),
+       qualified_at = COALESCE(qualified_at, CASE WHEN $3::boolean THEN now() END) WHERE id = $1`,
+    [lead.id, target, isIn(QUALIFIED_STATUSES, target)]);
+  await addActivity(null, lead.id, user.id, "System", `Status ${lead.status} → ${target}.`);
+}
 
 export async function claimLead(f: FormData): Promise<ActionResult> {
   const { user, lead } = await access(f);
@@ -44,9 +56,9 @@ export async function updatePipeline(f: FormData): Promise<ActionResult> {
   const lostReason = str(f, "lostReason");
   const followUp = str(f, "nextFollowUp");
   if (!oneOf(status, LEAD_STATUSES)) return { error: "Choose a status." };
-  if (status === "Lost" && !oneOf(lostReason, LOST_REASONS)) return { error: "Choose why the lead was lost." };
+  if (isIn(REASON_STATUSES, status) && !oneOf(lostReason, LOST_REASONS)) return { error: `Choose why the enquiry was ${status === "Lost" ? "lost" : "cancelled"}.` };
   if (followUp && !isDate(followUp)) return { error: "Check the follow-up date." };
-  if (status === "Customer Approved") {
+  if (status === "Partner Assigned") {
     const approved = await one("SELECT 1 FROM partner_matches WHERE lead_id = $1 AND approval_state = 'approved'", [lead.id]);
     if (!approved) return { error: "Record the customer's approval of a partner first." };
   }
@@ -59,19 +71,19 @@ export async function updatePipeline(f: FormData): Promise<ActionResult> {
     }
   }
 
-  const rank = LEAD_STATUSES.indexOf(status);
-  const contacted = rank >= LEAD_STATUSES.indexOf("Attempted Contact") && status !== "Lost" && status !== "Closed";
-  const qualified = rank >= LEAD_STATUSES.indexOf("Qualified") && status !== "Lost" && status !== "Closed";
+  const open = !isIn(CLOSED_STATUSES, status);
+  const contacted = open && !isIn(NOT_YET_CONTACTED, status);
+  const qualified = open && isIn(QUALIFIED_STATUSES, status);
   await query(
     `UPDATE leads SET status = $2, lost_reason = $3, next_follow_up = $4, owner_id = $5, updated_at = now(),
        first_contact_at = COALESCE(first_contact_at, CASE WHEN $6::boolean THEN now() END),
        qualified_at = COALESCE(qualified_at, CASE WHEN $7::boolean THEN now() END)
      WHERE id = $1`,
-    [lead.id, status, status === "Lost" ? lostReason : "", followUp, owner, contacted, qualified],
+    [lead.id, status, isIn(REASON_STATUSES, status) ? lostReason : "", followUp, owner, contacted, qualified],
   );
 
   const changes: string[] = [];
-  if (status !== lead.status) changes.push(`Status ${lead.status} → ${status}${status === "Lost" ? ` (${lostReason})` : ""}`);
+  if (status !== lead.status) changes.push(`Status ${lead.status} → ${status}${isIn(REASON_STATUSES, status) ? ` (${lostReason})` : ""}`);
   if (followUp !== lead.next_follow_up) changes.push(followUp ? `Follow-up set for ${day(followUp)}` : "Follow-up cleared");
   if (owner !== lead.owner_id) {
     const person = owner ? await one<{ name: string; email: string }>("SELECT name, email FROM users WHERE id = $1", [owner]) : undefined;
@@ -111,8 +123,8 @@ export async function editCustomer(f: FormData): Promise<ActionResult> {
   };
   if (next.name.length < 2) return { error: "Enter the customer's name." };
   if (!MOBILE_RE.test(next.mobile)) return { error: "Enter a 10-digit Indian mobile number." };
-  if (next.property_type && !oneOf(next.property_type, PROPERTY_TYPES)) return { error: "Choose a listed property type." };
-  if (next.budget && !oneOf(next.budget, BUDGETS)) return { error: "Choose a listed budget." };
+  if (next.property_type && next.property_type !== lead.property_type && !oneOf(next.property_type, ALL_PROPERTY_TYPES)) return { error: "Choose a listed property type." };
+  if (next.budget && next.budget !== lead.budget && !oneOf(next.budget, ALL_BUDGETS) && !/^Custom: ₹[\d,]+$/.test(next.budget)) return { error: "Choose a listed budget." };
   const changed = (Object.keys(next) as (keyof typeof next)[]).filter((k) => next[k] !== lead[k]);
   if (!changed.length) return { ok: "Nothing changed." };
   await query(
@@ -132,6 +144,7 @@ export async function proposeMatch(f: FormData): Promise<ActionResult> {
     "SELECT id, brand_name FROM partners WHERE id = $1 AND NOT archived AND agreement_status = 'Signed'", [id(f, "partnerId")]);
   const reason = str(f, "reason", 500);
   if (!partner) return { error: "Choose a partner with a signed agreement." };
+  if (!(await one("SELECT 1 FROM partners WHERE id = $1 AND status IN ('Verified', 'Active')", [partner.id]))) return { error: "That partner isn't Verified or Active yet." };
   if (!reason) return { error: "Note why this partner fits." };
   const added = await query(
     "INSERT INTO partner_matches (lead_id, partner_id, reason, proposed_by) VALUES ($1,$2,$3,$4) ON CONFLICT (lead_id, partner_id) DO NOTHING RETURNING id",
@@ -139,6 +152,7 @@ export async function proposeMatch(f: FormData): Promise<ActionResult> {
   if (!added.length) return { error: "That partner is already on the shortlist." };
   await addActivity(null, lead.id, user.id, "System", `Shortlisted ${partner.brand_name}: ${reason}`);
   await touch(lead.id);
+  await advance(user, lead, "Partner Shortlisted");
   await audit(user, "partner shortlisted", "lead", lead.id, partner.brand_name);
   refresh();
   return { ok: "Added to the shortlist. Ask the customer before sharing details." };
@@ -167,6 +181,8 @@ export async function recordApproval(f: FormData): Promise<ActionResult> {
   await addActivity(null, lead.id, user.id, "System", `Customer ${state === "pending" ? "approval reset" : state} for ${match.brand_name}${note ? ` (${note})` : ""}.`);
   await touch(lead.id);
   await audit(user, "consent changed", "lead", lead.id, `${match.brand_name}: ${state}`);
+  if (state === "approved") await advance(user, lead, "Partner Assigned");
+  else if (state === "pending") await advance(user, lead, "Awaiting Customer Approval");
   if (state === "approved" && lead.owner_id) {
     const owner = await one<{ email: string }>("SELECT email FROM users WHERE id = $1", [lead.owner_id]);
     if (owner) await notify(owner.email, `Customer approved sharing for ${lead.ref}`, `${match.brand_name} can now receive the details.`, lead.id);
@@ -224,6 +240,7 @@ export async function addAppointment(f: FormData): Promise<ActionResult> {
   if (!isDate(date) || !isTime(time)) return { error: "Enter a date and time." };
   await query("INSERT INTO appointments (lead_id, date, time, status, assigned_id) VALUES ($1,$2,$3,'Confirmed',$4)", [lead.id, date, time, lead.owner_id ?? user.id]);
   await addActivity(null, lead.id, user.id, "System", `Appointment booked for ${day(date)} ${time}.`);
+  await advance(user, lead, "Consultation Scheduled");
   await audit(user, "appointment created", "lead", lead.id, `${date} ${time}`);
   await notify(lead.email, `Your Red Soil consultation: ${day(date)} ${time}`, `Hello ${lead.name},\n\nYour consultation (reference ${lead.ref}) is confirmed for ${day(date)} at ${time} India time.\n\nRed Soil`, lead.id);
   refresh();
@@ -250,6 +267,8 @@ export async function updateAppointment(f: FormData): Promise<ActionResult> {
   if (status !== appt.status || moved) {
     await addActivity(null, lead.id, user.id, "System", `Appointment ${status.toLowerCase()} for ${day(date)} ${time}.`);
     await audit(user, "appointment updated", "lead", lead.id, `${status} ${date} ${time}`);
+    if (status === "Confirmed" || status === "Rescheduled") await advance(user, lead, "Consultation Scheduled");
+    if (status === "Completed") await advance(user, lead, "Consultation Completed");
     if (["Confirmed", "Rescheduled", "Cancelled"].includes(status)) {
       await notify(lead.email, `Red Soil consultation ${status.toLowerCase()}`,
         `Hello ${lead.name},\n\nYour consultation (reference ${lead.ref}) on ${day(date)} ${time} India time is ${status.toLowerCase()}.\n\nRed Soil`, lead.id);
@@ -272,7 +291,7 @@ export async function createLead(f: FormData): Promise<ActionResult> {
   if (!oneOf(service, SERVICE_IDS)) return { error: "Choose a service." };
   if (!oneOf(source, LEAD_SOURCES)) return { error: "Choose where the enquiry came from." };
   if (f.get("consent") !== "on" || !consentHow) return { error: "Confirm the customer agreed to be contacted, and note how." };
-  const duplicate = await one<{ ref: string }>("SELECT ref FROM leads WHERE mobile = $1 AND status NOT IN ('Lost','Closed') ORDER BY id DESC", [mobile]);
+  const duplicate = await one<{ ref: string }>(`SELECT ref FROM leads WHERE mobile = $1 AND status NOT IN (${sqlList(CLOSED_STATUSES)}) ORDER BY id DESC`, [mobile]);
   if (duplicate && f.get("allowDuplicate") !== "on") return { error: `This number already has an open lead (${duplicate.ref}). Tick “Create anyway” to add another.` };
 
   const leadId = await tx(async (db) => {

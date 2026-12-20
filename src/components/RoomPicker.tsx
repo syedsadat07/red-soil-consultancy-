@@ -1,7 +1,6 @@
 // Start an interiors enquiry from one room. The names must match the scope
 // choices in the enquiry form, which arrives with the room already ticked.
 import Link from "next/link";
-import { SERVICE_FORM } from "@/lib/options";
 
 // Free photos from Unsplash (Unsplash License), for inspiration only.
 const PHOTOS: Record<string, { id: string; by: string; page: string }> = {
@@ -14,16 +13,22 @@ const PHOTOS: Record<string, { id: string; by: string; page: string }> = {
 const src = (id: string, w: number) => `https://images.unsplash.com/photo-${id}?w=${w}&q=75&auto=format&fit=crop`;
 const utm = "?utm_source=red_soil&utm_medium=referral";
 
+// What the card says, and the matching choice in the enquiry form.
+const ROOMS = [
+  ["Full home", "Complete Home Interiors"], ["Modular kitchen", "Modular Kitchen"], ["Wardrobes", "Wardrobes"],
+  ["Bedrooms", "Bedroom Interiors"], ["Living room", "Living Room"],
+] as const;
+
 export function RoomPicker() {
-  const rooms = SERVICE_FORM["home-interiors"].scopes!;
+  const rooms = ROOMS;
   return (
     <div>
       <h2 className="h3">Start with one room</h2>
       <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {rooms.map((room, i) => (
+        {rooms.map(([room, scope], i) => (
           <li key={room} className={i === 0 ? "col-span-2 lg:col-span-1" : ""}>
             <Link
-              href={`/free-consultation?service=home-interiors&scope=${encodeURIComponent(room)}`}
+              href={`/free-consultation?service=home-interiors&scope=${encodeURIComponent(scope)}`}
               data-cta="room-picker"
               className="card flex h-full flex-col overflow-hidden font-semibold hover:border-ink"
             >
@@ -45,7 +50,7 @@ export function RoomPicker() {
       </ul>
       <p className="mt-4 text-xs text-muted">
         Photos from <a className="underline" href={`https://unsplash.com/${utm}`} target="_blank" rel="noreferrer">Unsplash</a> by{" "}
-        {rooms.map((room, i) => (
+        {rooms.map(([room], i) => (
           <span key={room}>
             <a className="underline" href={`https://unsplash.com/photos/${PHOTOS[room].page}${utm}`} target="_blank" rel="noreferrer">{PHOTOS[room].by}</a>
             {i < rooms.length - 1 ? ", " : ". "}

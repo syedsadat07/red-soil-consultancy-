@@ -89,7 +89,7 @@ CREATE TABLE IF NOT EXISTS leads (
   landing_page text NOT NULL DEFAULT '',
   referrer text NOT NULL DEFAULT '',
   interested_partner text NOT NULL DEFAULT '',
-  status text NOT NULL DEFAULT 'New',
+  status text NOT NULL DEFAULT 'New Enquiry',
   lost_reason text NOT NULL DEFAULT '',
   owner_id int REFERENCES users(id) ON DELETE SET NULL,
   next_follow_up text NOT NULL DEFAULT '',
@@ -231,5 +231,22 @@ CREATE TABLE IF NOT EXISTS quote_items (
   rate_paise bigint NOT NULL,
   amount_paise bigint NOT NULL
 );
+-- Per-service booking forms and the enquiry lifecycle. Additive, so existing data stays.
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS details jsonb NOT NULL DEFAULT '{}';
+ALTER TABLE leads ALTER COLUMN status SET DEFAULT 'New Enquiry';
+UPDATE leads SET status = CASE status
+    WHEN 'New' THEN 'New Enquiry' WHEN 'Attempted Contact' THEN 'Contact Pending'
+    WHEN 'Qualified' THEN 'Requirement Verified' WHEN 'Customer Approved' THEN 'Partner Assigned'
+    WHEN 'Visit Scheduled' THEN 'Consultation Scheduled' WHEN 'Proposal Received' THEN 'Proposal Shared'
+    WHEN 'Won' THEN 'Converted' WHEN 'Handover' THEN 'Converted' ELSE status END
+  WHERE status IN ('New', 'Attempted Contact', 'Qualified', 'Customer Approved', 'Visit Scheduled', 'Proposal Received', 'Won', 'Handover');
+ALTER TABLE lead_files ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'photo';
+ALTER TABLE partners
+  ADD COLUMN IF NOT EXISTS categories jsonb NOT NULL DEFAULT '[]',
+  ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'Active',
+  ADD COLUMN IF NOT EXISTS availability text NOT NULL DEFAULT 'Available',
+  ADD COLUMN IF NOT EXISTS experience text NOT NULL DEFAULT '';
+-- Partners made before categories existed served interiors and renovation.
+UPDATE partners SET categories = '["home-interiors","home-renovation"]'::jsonb WHERE categories = '[]'::jsonb;
 ${TABLES.map((t) => `ALTER TABLE ${t} ENABLE ROW LEVEL SECURITY;`).join("\n")}
 `;

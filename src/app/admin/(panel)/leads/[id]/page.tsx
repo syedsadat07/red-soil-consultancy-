@@ -4,13 +4,15 @@ import { ActionForm } from "@/components/admin/ActionForm";
 import { AppointmentForm, type Appointment } from "@/components/admin/AppointmentForm";
 import { Badge, Field, Panel, Title } from "@/components/admin/ui";
 import { getLead, staff } from "@/lib/admin";
+import { ALL_BUDGETS, ALL_PROPERTY_TYPES, detailFacts } from "@/lib/booking";
 import { requireUser } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { dateTime } from "@/lib/format";
+import { rankPartners, type MatchPartner } from "@/lib/matching";
 import { leadFiles } from "@/lib/private-files";
 import { hundredthsText, rupees } from "@/lib/quote-math";
 import { latestQuotes } from "@/lib/workflow";
-import { ACTIVITY_TYPES, BUDGETS, LEAD_STATUSES, LOST_REASONS, PROPERTY_TYPES, serviceLabel } from "@/lib/options";
+import { ACTIVITY_TYPES, LEAD_STATUSES, LOST_REASONS, serviceLabel } from "@/lib/options";
 import { WaterButton } from "@/components/ui/water-ripple-button";
 import {
   addAppointment, addNote, anonymiseLead, claimLead, dispatchBrief, editCustomer, newProjectLink, proposeMatch, updateMatch, updatePipeline,
@@ -37,21 +39,24 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
     query<Match>(
       `SELECT m.*, p.brand_name, p.contact_person, p.contact_phone, p.contact_email FROM partner_matches m
        JOIN partners p ON p.id=m.partner_id WHERE m.lead_id=$1 ORDER BY m.id`, [lead.id]),
-    query<{ id: number; brand_name: string; areas: string[]; budget_bands: string[] }>(
-      "SELECT id, brand_name, areas, budget_bands FROM partners WHERE NOT archived AND agreement_status='Signed' ORDER BY brand_name"),
+    query<MatchPartner>(
+      `SELECT id, brand_name, categories, services, cities, areas, budget_bands, status, availability, archived, agreement_status
+       FROM partners WHERE NOT archived AND agreement_status='Signed' ORDER BY brand_name`),
     query<{ id: number; subject: string; recipient: string; status: string; created_at: Date }>(
       "SELECT * FROM notifications WHERE lead_id=$1 ORDER BY id DESC LIMIT 20", [lead.id]),
   ]);
 
-  const [quotes, files] = await Promise.all([latestQuotes(matches.map((m) => m.id)), leadFiles(lead.id)]);
+  const [quotes, files] = await Promise.all([latestQuotes(matches.map((m) => m.id)), leadFiles(lead.id, { documents: true })]);
   const hidden = <input type="hidden" name="leadId" value={lead.id} />;
-  const fits = (p: { areas: string[]; budget_bands: string[] }) =>
-    [p.areas.some((a) => a.toLowerCase() === lead.locality.toLowerCase()) && "area", p.budget_bands.includes(lead.budget) && "budget"].filter(Boolean).join(" and ");
+  const suggestions = rankPartners(lead, partners).filter((s) => !matches.some((m) => m.partner_id === s.partner.id)).slice(0, 5);
+  const canShortlist = partners.filter((p) => ["Verified", "Active"].includes(p.status));
+  const withCurrent = (list: readonly string[], value: string) => (value && !list.includes(value) ? [value, ...list] : list);
   const facts: [string, string][] = [
     ["Service", serviceLabel(lead.service)], ["Needs", lead.scope.join(", ")], ["Property", lead.property_type], ["Project status", lead.project_status],
     ["Location", [lead.locality, lead.city, lead.pin].filter(Boolean).join(", ")], ["Budget", lead.budget], ["Asked about", lead.interested_partner],
     ["Area", lead.area_sqft ? `${lead.area_sqft} sq ft` : ""], ["Styles", lead.styles.join(", ")], ["Plan around", lead.lifestyle.join(", ")],
     ["Budget flexibility", lead.budget_flex],
+    ...detailFacts(lead.service, lead.details, "staff"),
     ["Message", lead.message], ["Source", lead.source],
     ["Campaign", Object.entries(lead.utm).filter(([, v]) => v).map(([k, v]) => `${k.replace("utm_", "")}: ${v}`).join(", ")],
     ["First page", lead.landing_page], ["Referrer", lead.referrer], ["Created", dateTime(lead.created_at)], ["First contact", dateTime(lead.first_contact_at)],
@@ -77,7 +82,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
             <ActionForm action={updatePipeline} className="grid gap-3 sm:grid-cols-2">
               {hidden}
               <Field label="Status"><select name="status" key={lead.status} defaultValue={lead.status} className="field">{LEAD_STATUSES.map((s) => <option key={s}>{s}</option>)}</select></Field>
-              <Field label="Reason, if lost"><select name="lostReason" key={lead.lost_reason} defaultValue={lead.lost_reason} className="field"><option value="">Not lost</option>{LOST_REASONS.map((s) => <option key={s}>{s}</option>)}</select></Field>
+              <Field label="Reason, if lost or cancelled"><select name="lostReason" key={lead.lost_reason} defaultValue={lead.lost_reason} className="field"><option value="">Not lost</option>{LOST_REASONS.map((s) => <option key={s}>{s}</option>)}</select></Field>
               <Field label="Next follow-up"><input type="date" name="nextFollowUp" defaultValue={lead.next_follow_up} className="field" /></Field>
               {user.role === "super_admin" && (
                 <Field label="Owner"><select name="ownerId" key={lead.owner_id} defaultValue={lead.owner_id ?? ""} className="field"><option value="">Unassigned</option>{people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>
@@ -136,10 +141,31 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
               </div>
               );
             })}
+            {suggestions.length > 0 && (
+              <div className="mb-4">
+                <h3 className="text-lg">Suggested partners</h3>
+                <p className="mb-2 text-sm text-muted">Matched on service, city, area, budget and the work requested. Verified or Active partners with a signed agreement only.</p>
+                <ul className="grid gap-2">
+                  {suggestions.map(({ partner: p, reasons, gaps }) => (
+                    <li key={p.id} className="rounded-lg border border-line p-3">
+                      <ActionForm action={proposeMatch} className="flex flex-wrap items-center justify-between gap-3">
+                        {hidden}<input type="hidden" name="partnerId" value={p.id} /><input type="hidden" name="reason" value={reasons.join(". ")} />
+                        <div className="min-w-0 flex-1">
+                          <p className="font-semibold">{p.brand_name}</p>
+                          <p className="text-sm">{reasons.join(" · ")}</p>
+                          {gaps.length > 0 && <p className="text-sm text-muted">Check: {gaps.join(" · ")}</p>}
+                        </div>
+                        <WaterButton className="btn btn-secondary btn-sm">Shortlist</WaterButton>
+                      </ActionForm>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {partners.length ? (
               <ActionForm action={proposeMatch} reset className="mt-2 flex flex-wrap items-end gap-2">
                 {hidden}
-                <Field label="Add to shortlist"><select name="partnerId" className="field" required><option value="">Choose a partner</option>{partners.map((p) => <option key={p.id} value={p.id}>{p.brand_name}{fits(p) && ` (matches ${fits(p)})`}</option>)}</select></Field>
+                <Field label="Add to shortlist"><select name="partnerId" className="field" required><option value="">Choose a partner</option>{canShortlist.map((p) => <option key={p.id} value={p.id}>{p.brand_name}</option>)}</select></Field>
                 <div className="min-w-56 flex-1"><Field label="Why they fit"><input name="reason" className="field" required /></Field></div>
                 <WaterButton className="btn btn-secondary btn-sm">Shortlist</WaterButton>
               </ActionForm>
@@ -185,7 +211,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
             </dl>
           </Panel>
           <Panel title="Files">
-            {files.length ? <ul className="grid gap-1">{files.map((f) => <li key={f.id}><a className="link" href={f.url} target="_blank" rel="noreferrer">{f.name}</a></li>)}</ul> : <p className="text-muted">No files.</p>}
+            {files.length ? <ul className="grid gap-1">{files.map((f) => <li key={f.id}><a className="link" href={f.url} target="_blank" rel="noreferrer">{f.name}</a>{f.kind === "document" && <span className="ml-2"><Badge tone="warn">Document: staff only</Badge></span>}</li>)}</ul> : <p className="text-muted">No files.</p>}
           </Panel>
           <Panel title="Customer's project page">
             <p className="text-sm text-muted">The customer follows proposals on a private page. If they lost the link, or the lead came by phone, make a new one and send it to them. The old link stops working.</p>
@@ -213,8 +239,8 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
                 <Field label="Locality"><input name="locality" defaultValue={lead.locality} className="field" /></Field>
                 <Field label="City"><input name="city" defaultValue={lead.city} className="field" /></Field>
                 <Field label="PIN"><input name="pin" defaultValue={lead.pin} className="field" /></Field>
-                <Field label="Property type"><select name="propertyType" defaultValue={lead.property_type} className="field"><option value="">Not given</option>{PROPERTY_TYPES.map((s) => <option key={s}>{s}</option>)}</select></Field>
-                <Field label="Budget"><select name="budget" defaultValue={lead.budget} className="field"><option value="">Not given</option>{BUDGETS.map((s) => <option key={s}>{s}</option>)}</select></Field>
+                <Field label="Property type"><select name="propertyType" defaultValue={lead.property_type} className="field"><option value="">Not given</option>{withCurrent(ALL_PROPERTY_TYPES, lead.property_type).map((s) => <option key={s}>{s}</option>)}</select></Field>
+                <Field label="Budget"><select name="budget" defaultValue={lead.budget} className="field"><option value="">Not given</option>{withCurrent(ALL_BUDGETS, lead.budget).map((s) => <option key={s}>{s}</option>)}</select></Field>
                 <Field label="Message"><textarea name="message" defaultValue={lead.message} rows={3} className="field" /></Field>
                 <WaterButton className="btn btn-secondary btn-sm">Save details</WaterButton>
               </ActionForm>

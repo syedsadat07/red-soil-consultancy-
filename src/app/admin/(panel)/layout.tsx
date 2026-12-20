@@ -4,8 +4,11 @@ import { ROLES } from "@/lib/options";
 import { logout } from "../actions/auth";
 
 const NAV: [string, string, Permission | null][] = [
-  ["/admin", "Overview", null], ["/admin/leads", "Leads", "leads"], ["/admin/appointments", "Appointments", "appointments"],
-  ["/admin/partners", "Partners", "partners"], ["/admin/reports", "Reports", "reports"], ["/admin/users", "Users", "users"],
+  ["/admin", "Dashboard", null], ["/admin/leads", "All enquiries", "leads"],
+  ["/admin/leads?service=home-interiors", "Home Interiors", "leads"], ["/admin/leads?service=home-renovation", "Home Renovation", "leads"],
+  ["/admin/leads?service=buy-property", "Buy Property", "leads"], ["/admin/leads?service=sell-property", "Sell Property", "leads"],
+  ["/admin/customers", "Customers", "leads"], ["/admin/appointments", "Consultations", "appointments"],
+  ["/admin/partners", "Partners & matching", "partners"], ["/admin/reports", "Reports", "reports"], ["/admin/users", "Users", "users"],
   ["/admin/settings", "Settings", "settings"], ["/admin/audit", "Audit log", "audit"], ["/admin/account", "My account", null],
 ];
 

@@ -40,7 +40,7 @@ export async function latestQuotes(matchIds: number[]) {
 export type HomeLead = {
   id: number; ref: string; name: string; service: string; property_type: string; project_status: string; scope: string[];
   locality: string; city: string; budget: string; budget_flex: string; area_sqft: number | null; styles: string[]; lifestyle: string[];
-  message: string; status: string; created_at: Date;
+  message: string; status: string; created_at: Date; details: Record<string, string | string[]>;
 };
 
 export const leadByToken = (token: string) =>

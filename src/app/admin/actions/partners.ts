@@ -5,8 +5,9 @@ import { audit } from "@/lib/admin";
 import { requireUser } from "@/lib/auth";
 import { json, one, query } from "@/lib/db";
 import {
-  AGREEMENT_STATUSES, BUDGETS, PARTNER_SERVICES, PRICE_BASES, PROJECT_TYPES, SPECIALITIES, VERIFICATION_CHECKS,
+  AGREEMENT_STATUSES, PARTNER_AVAILABILITY, PARTNER_SERVICES, PARTNER_STATUSES, PRICE_BASES, PROJECT_TYPES, SERVICE_IDS, SPECIALITIES, VERIFICATION_CHECKS,
 } from "@/lib/options";
+import { ALL_BUDGETS } from "@/lib/booking";
 import { csv, id, isDate, list, oneOf, str, type ActionResult } from "./shared";
 
 const MAX_IMAGE = 1.5 * 1024 * 1024;
@@ -43,6 +44,12 @@ export async function savePartner(f: FormData): Promise<ActionResult> {
   if (name.length < 2) return { error: "Enter the brand name." };
   const agreement = str(f, "agreementStatus");
   if (!oneOf(agreement, AGREEMENT_STATUSES)) return { error: "Choose the agreement status." };
+  const status = str(f, "status");
+  const availability = str(f, "availability");
+  if (!oneOf(status, PARTNER_STATUSES)) return { error: "Choose the partner's status." };
+  if (!oneOf(availability, PARTNER_AVAILABILITY)) return { error: "Choose the partner's availability." };
+  const categories = list(f, "categories").filter((c) => (SERVICE_IDS as readonly string[]).includes(c));
+  if (!categories.length) return { error: "Choose at least one service category the partner handles." };
   const permission = f.get("displayPermission") === "on";
   const published = f.get("published") === "on";
   if (published && (agreement !== "Signed" || !permission)) {
@@ -72,20 +79,22 @@ export async function savePartner(f: FormData): Promise<ActionResult> {
     const values = [
       name, str(f, "shortDescription", 200), str(f, "description", 3000),
       json(pick("services", PARTNER_SERVICES)), json(pick("specialities", SPECIALITIES)), json(pick("projectTypes", PROJECT_TYPES)),
-      json(pick("budgetBands", BUDGETS)), json(csv(f, "areas")), json(csv(f, "cities")),
+      json(pick("budgetBands", ALL_BUDGETS)), json(csv(f, "areas")), json(csv(f, "cities")),
       min, max, oneOf(basis, PRICE_BASES) ? basis : "", isDate(confirmed) ? confirmed : "",
       str(f, "consultationMethods"), str(f, "website"), str(f, "social"),
       str(f, "contactPerson"), str(f, "contactPhone"), str(f, "contactEmail"), str(f, "internalNotes", 3000),
       json(pick("verification", VERIFICATION_CHECKS.map((c) => c.id))), agreement, permission,
       f.get("featured") === "on", f.get("sponsored") === "on", published, logo, cover,
+      json(categories), status, availability, str(f, "experience", 120),
     ];
     const columns = [
       "brand_name", "short_description", "description", "services", "specialities", "project_types", "budget_bands", "areas", "cities",
       "price_min", "price_max", "price_basis", "price_confirmed_on", "consultation_methods", "website", "social",
       "contact_person", "contact_phone", "contact_email", "internal_notes", "verification", "agreement_status", "display_permission",
       "featured", "sponsored", "published", "logo_media_id", "cover_media_id",
+      "categories", "status", "availability", "experience",
     ];
-    const isJson = new Set(["services", "specialities", "project_types", "budget_bands", "areas", "cities", "verification"]);
+    const isJson = new Set(["services", "specialities", "project_types", "budget_bands", "areas", "cities", "verification", "categories"]);
     const ph = (column: string, i: number) => `$${i + 1}${isJson.has(column) ? "::text::jsonb" : ""}`;
 
     if (partnerId) {

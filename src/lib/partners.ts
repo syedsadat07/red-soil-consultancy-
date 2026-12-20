@@ -10,6 +10,7 @@ export type Partner = {
   verification: string[]; agreement_status: string; display_permission: boolean;
   featured: boolean; sponsored: boolean; published: boolean; archived: boolean;
   logo_media_id: number | null; cover_media_id: number | null; updated_at: Date;
+  categories: string[]; status: string; availability: string; experience: string;
 };
 
 /** Only the fields that may reach the public website. */

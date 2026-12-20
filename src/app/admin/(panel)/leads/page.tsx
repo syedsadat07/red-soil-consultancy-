@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { Badge, Title } from "@/components/admin/ui";
-import { leadScope, staff, type Lead } from "@/lib/admin";
+import { staff, type Lead } from "@/lib/admin";
 import { requireUser } from "@/lib/auth";
 import { query } from "@/lib/db";
+import { BUDGET_GROUPS } from "@/lib/booking";
 import { dateTime, day } from "@/lib/format";
-import { BUDGETS, LEAD_SOURCES, LEAD_STATUSES, SERVICES, serviceLabel } from "@/lib/options";
+import { leadWhere } from "@/lib/lead-query";
+import { CONVERTED_STATUS, LEAD_SOURCES, LEAD_STATUSES, SERVICES, serviceLabel } from "@/lib/options";
 import { WaterButton } from "@/components/ui/water-ripple-button";
 
 type Search = Promise<Record<string, string | undefined>>;
@@ -13,27 +15,12 @@ const PAGE = 50;
 export default async function Leads({ searchParams }: { searchParams: Search }) {
   const user = await requireUser("leads");
   const q = await searchParams;
-  const scope = leadScope(user, 1);
-  const where = [scope.sql];
-  const params = [...scope.params];
-  const add = (sql: (p: string) => string, value: unknown) => { params.push(value); where.push(sql(`$${params.length}`)); };
-
-  if (q.q) add((p) => `(l.name ILIKE ${p} OR l.mobile ILIKE ${p} OR l.ref ILIKE ${p})`, `%${q.q.slice(0, 80).replace(/[\\%_]/g, "\\$&")}%`);
-  if (q.status) add((p) => `l.status = ${p}`, q.status);
-  if (q.service) add((p) => `l.service = ${p}`, q.service);
-  if (q.source) add((p) => `l.source = ${p}`, q.source);
-  if (q.budget) add((p) => `l.budget = ${p}`, q.budget);
-  if (q.location) add((p) => `l.locality ILIKE ${p}`, `%${q.location.slice(0, 80).replace(/[\\%_]/g, "\\$&")}%`);
-  if (q.owner === "none") where.push("l.owner_id IS NULL");
-  else if (q.owner && /^\d{1,9}$/.test(q.owner)) add((p) => `l.owner_id = ${p}`, Number(q.owner));
-  const created = "to_char(l.created_at AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD')";
-  if (q.from) add((p) => `${created} >= ${p}`, q.from);
-  if (q.to) add((p) => `${created} <= ${p}`, q.to);
+  const { sql, params } = leadWhere(user, q);
 
   const page = Math.max(1, Math.min(10_000, Math.floor(Number(q.page)) || 1));
   const rows = await query<Lead>(
     `SELECT l.*, u.name AS owner_name FROM leads l LEFT JOIN users u ON u.id = l.owner_id
-     WHERE ${where.join(" AND ")} ORDER BY l.created_at DESC LIMIT ${PAGE + 1} OFFSET ${(page - 1) * PAGE}`, params);
+     WHERE ${sql} ORDER BY l.created_at DESC LIMIT ${PAGE + 1} OFFSET ${(page - 1) * PAGE}`, params);
   const people = await staff();
   const link = (n: number) => `?${new URLSearchParams({ ...(q as Record<string, string>), page: String(n) })}`;
 
@@ -51,13 +38,29 @@ export default async function Leads({ searchParams }: { searchParams: Search }) 
 
   return (
     <>
-      <Title action={<WaterButton href="/admin/leads/new" className="btn btn-primary btn-sm">Add a lead</WaterButton>}>Leads</Title>
+      <Title action={
+        <span className="flex flex-wrap gap-2">
+          <a href={`/admin/leads/export?${new URLSearchParams(Object.entries(q).flatMap(([k, v]) => (k !== "page" && v ? [[k, v]] : [])))}`} className="btn btn-secondary btn-sm">Export to Excel (CSV)</a>
+          <WaterButton href="/admin/leads/new" className="btn btn-primary btn-sm">Add a lead</WaterButton>
+        </span>
+      }>Leads</Title>
+      <nav aria-label="Service" className="mb-4 flex flex-wrap gap-2">
+        {[["", "All enquiries"], ...SERVICES.map((s): [string, string] => [s.id, s.label])].map(([id, label]) => (
+          <Link key={id} href={id ? `?service=${id}` : "/admin/leads"} aria-current={(q.service ?? "") === id ? "page" : undefined}
+            className={`rounded-full border px-4 py-1.5 font-semibold ${(q.service ?? "") === id ? "border-ink bg-ink text-ivory" : "border-line bg-card"}`}>{label}</Link>
+        ))}
+      </nav>
       <form className="card mb-4 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5">
         {input("q", "Name, mobile or ID")}
         {select("status", "Status", [...LEAD_STATUSES])}
         {select("service", "Service", SERVICES.map((s) => [s.id, s.label]))}
         {select("source", "Source", [...LEAD_SOURCES])}
-        {select("budget", "Budget", [...BUDGETS])}
+        <label><span className="label text-sm">Budget</span>
+          <select name="budget" defaultValue={q.budget ?? ""} className="field">
+            <option value="">Any</option>
+            {BUDGET_GROUPS.map(([service, bands]) => <optgroup key={service} label={serviceLabel(service)}>{bands.map((b) => <option key={service + b} value={b}>{b}</option>)}</optgroup>)}
+          </select>
+        </label>
         {input("location", "Location")}
         {select("owner", "Owner", [["none", "Unassigned"], ...people.map((p): [string, string] => [String(p.id), p.name])])}
         {input("from", "Created from", "date")}
@@ -84,7 +87,7 @@ export default async function Leads({ searchParams }: { searchParams: Search }) 
                 <td className="px-3 py-2">{l.budget}</td>
                 <td className="px-3 py-2">{l.source}</td>
                 <td className="px-3 py-2">{l.owner_name ?? <Badge tone="warn">Unassigned</Badge>}</td>
-                <td className="px-3 py-2"><Badge tone={l.status === "Lost" ? "bad" : l.status === "Won" ? "good" : "plain"}>{l.status}</Badge></td>
+                <td className="px-3 py-2"><Badge tone={l.status === "Lost" ? "bad" : l.status === CONVERTED_STATUS ? "good" : "plain"}>{l.status}</Badge></td>
                 <td className="whitespace-nowrap px-3 py-2">{dateTime(l.created_at)}</td>
                 <td className="whitespace-nowrap px-3 py-2">{l.next_follow_up ? day(l.next_follow_up) : ""}</td>
               </tr>

@@ -4,7 +4,7 @@ import { leadScope } from "@/lib/admin";
 import { can, requireUser } from "@/lib/auth";
 import { one, query } from "@/lib/db";
 import { day } from "@/lib/format";
-import { serviceLabel } from "@/lib/options";
+import { CLOSED_STATUSES, CONVERTED_STATUS, SERVICES, serviceLabel, sqlList } from "@/lib/options";
 import { addDays, todayIST } from "@/lib/slots";
 import { WaterButton } from "@/components/ui/water-ripple-button";
 
@@ -32,11 +32,12 @@ export default async function Overview({ searchParams }: { searchParams: Promise
   const today = todayIST();
   const n = await one<Record<string, number>>(
     `SELECT count(*)::int AS total,
-       count(*) FILTER (WHERE status = 'New')::int AS new,
+       count(*) FILTER (WHERE status = 'New Enquiry')::int AS new,
+       count(*) FILTER (WHERE status IN ('New Enquiry', 'Contact Pending'))::int AS pending,
        count(*) FILTER (WHERE qualified_at IS NOT NULL)::int AS qualified,
-       count(*) FILTER (WHERE status IN ('Won','Handover'))::int AS won,
+       count(*) FILTER (WHERE status = '${CONVERTED_STATUS}')::int AS won,
        count(*) FILTER (WHERE status = 'Lost')::int AS lost,
-       count(*) FILTER (WHERE owner_id IS NULL AND status NOT IN ('Lost','Closed'))::int AS unassigned
+       count(*) FILTER (WHERE owner_id IS NULL AND status NOT IN (${sqlList(CLOSED_STATUSES)}))::int AS unassigned
      FROM leads l WHERE ${s.sql}`, s.params);
   const extra = await one<Record<string, number>>(
     `SELECT
@@ -57,7 +58,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
        FROM leads l WHERE to_char(l.created_at AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD') >= $1 AND ${s2.sql} GROUP BY 1`, [since, ...s2.params]),
     query<{ id: number; ref: string; name: string; status: string; next_follow_up: string }>(
       `SELECT l.id, l.ref, l.name, l.status, l.next_follow_up FROM leads l
-       WHERE l.next_follow_up <> '' AND l.next_follow_up <= $1 AND l.status NOT IN ('Lost','Closed') AND ${s2.sql}
+       WHERE l.next_follow_up <> '' AND l.next_follow_up <= $1 AND l.status NOT IN (${sqlList(CLOSED_STATUSES)}) AND ${s2.sql}
        ORDER BY l.next_follow_up LIMIT 15`, [today, ...s2.params]),
   ]);
   const days = Array.from({ length: 14 }, (_, i) => addDays(since, i));
@@ -68,15 +69,21 @@ export default async function Overview({ searchParams }: { searchParams: Promise
       <Title action={<WaterButton href="/admin/leads/new" className="btn btn-primary btn-sm">Add a lead</WaterButton>}>Overview</Title>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Total enquiries" value={n!.total} href="/admin/leads" />
-        <Stat label="New enquiries" value={n!.new} href="/admin/leads?status=New" />
+        <Stat label="New enquiries" value={n!.new} href="/admin/leads?status=New%20Enquiry" />
+        <Stat label="Pending: not yet contacted" value={n!.pending} href="/admin/leads?status=Contact%20Pending" />
         <Stat label="Unassigned" value={n!.unassigned} href="/admin/leads?owner=none" />
         <Stat label="Qualified leads" value={n!.qualified} />
         <Stat label="Consultations requested" value={extra!.requested} href="/admin/appointments?status=Requested" />
         <Stat label="Consultations confirmed" value={extra!.confirmed} href="/admin/appointments" />
         <Stat label="Matches awaiting approval" value={extra!.pending} />
         <Stat label="Proposals received" value={extra!.proposals} />
-        <Stat label="Won" value={n!.won} />
+        <Stat label="Converted" value={n!.won} href={`/admin/leads?status=${CONVERTED_STATUS}`} />
         <Stat label="Lost" value={n!.lost} />
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+        {SERVICES.map((s) => (
+          <Stat key={s.id} label={s.label} value={byService.find((r) => r.label === s.id)?.value ?? 0} href={`/admin/leads?service=${s.id}`} hint="enquiries" />
+        ))}
       </div>
       <Panel title="Follow-ups due" className="mt-4">
         {due.length ? (
