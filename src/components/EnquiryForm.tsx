@@ -5,7 +5,7 @@ import {
   CUSTOM_BUDGET, MAX_LOCALITIES, SERVICE_CONFIG, answer, answerPatch, budgetText, formatRupees, localitiesOf, type Question, type Upload,
 } from "@/lib/booking";
 import { day } from "@/lib/format";
-import { BUDGET_FLEX, CONSENT_TEXT, SERVICES, TIME_PREFERENCES, serviceLabel, type ServiceId } from "@/lib/options";
+import { BUDGET_FLEX, CONSENT_TEXT, OFFERED_SERVICES, TIME_PREFERENCES, serviceLabel, type ServiceId } from "@/lib/options";
 import { STEPS, stepErrors, type Enquiry, type FieldErrors } from "@/lib/validation";
 import { readAttribution, track } from "./Attribution";
 import { BookingCalendar } from "./BookingCalendar";
@@ -72,7 +72,7 @@ export function EnquiryForm(props: Props) {
     try {
       const saved = JSON.parse(sessionStorage.getItem(STORE) ?? "null") as Partial<Values> | null;
       if (saved) {
-        if (!SERVICES.some((s) => s.id === saved.service)) delete saved.service; // a draft may name a service no longer offered
+        if (!OFFERED_SERVICES.some((s) => s.id === saved.service)) delete saved.service; // a draft may name a service no longer offered
         setV((now) => {
           if (now.service && saved.service !== now.service) return { ...now, locality: saved.locality ?? "", city: saved.city ?? now.city, pin: saved.pin ?? "" };
           return { ...now, ...saved, details: saved.details ?? {}, wantsAppointment: props.book || saved.wantsAppointment !== false };
@@ -399,7 +399,7 @@ export function EnquiryForm(props: Props) {
           <fieldset>
             <legend className="sr-only">Service</legend>
             <div className="grid gap-2.5 sm:grid-cols-2">
-              {SERVICES.map((s) => (
+              {OFFERED_SERVICES.map((s) => (
                 <label key={s.id} className="choice choice-tile">
                   <input type="radio" name="service" value={s.id} checked={v.service === s.id} onChange={() => chooseService(s.id)} />
                   <span className="choice-tile__icon">{SERVICE_ICON[s.id]}</span>

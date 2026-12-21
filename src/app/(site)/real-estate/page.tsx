@@ -6,8 +6,8 @@ import { FinalCta, PageHead } from "@/components/Sections";
 import { WaterButton } from "@/components/ui/water-ripple-button";
 
 export const metadata: Metadata = {
-  title: "Buy and Sell Property in Bengaluru",
-  description: "Assistance to buy or sell residential, commercial and land assets. Share your brief and Red Soil helps you connect with suitable property professionals.",
+  title: "Buy Property in Bengaluru",
+  description: "Assistance to buy residential, commercial and land assets. Share your brief and Red Soil helps you connect with suitable property professionals.",
   alternates: { canonical: "/real-estate" },
 };
 
@@ -17,17 +17,12 @@ const PATHS = [
     text: "Tell us the area, budget and kind of property you want. We help you connect with professionals who can show suitable options.",
     points: ["Apartments, villas and independent houses", "Commercial space", "Plots and land"],
   },
-  {
-    photo: "forSale" as PhotoName, id: "sell", service: "sell-property" as const, title: "Sell a property", cta: "Enquire about selling",
-    text: "Share what you own and when you want to sell. We help you connect with professionals who can market it and handle enquiries.",
-    points: ["Residential property", "Commercial property", "Land"],
-  },
 ];
 
 export default function RealEstate() {
   return (
     <>
-      <PageHead title="Real estate help, from one first conversation" intro="Buying or selling: share your requirement and we take it from there.">
+      <PageHead title="Real estate help, from one first conversation" intro="Share what you want to buy and we take it from there.">
         {PATHS.map((p) => <WaterButton key={p.id} href={`#${p.id}`} className="btn btn-secondary">{p.title}</WaterButton>)}
       </PageHead>
       <PropertyCollage />

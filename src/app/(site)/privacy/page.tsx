@@ -48,7 +48,7 @@ export default async function Privacy() {
       <h3 className="mt-4 font-semibold">Details you give us</h3>
       <ul>
         <li>Your name, mobile number and, if you give it, your email address.</li>
-        <li>Your requirement: the service you want (interiors, renovation, buying or selling a property), property type, what needs doing, project status, area or locality, city, PIN code, approximate size, budget and how firm it is, styles you like, and anything you want a designer or professional to plan around.</li>
+        <li>Your requirement: the service you want (interiors, renovation or buying a property), property type, what needs doing, project status, area or locality, city, PIN code, approximate size, budget and how firm it is, styles you like, and anything you want a designer or professional to plan around.</li>
         <li>Your preferred consultation date and time, or that you would rather have a call back.</li>
         <li>Anything you write in the message box.</li>
         <li>Files you choose to upload, such as floor plans, photographs or an existing quotation.</li>

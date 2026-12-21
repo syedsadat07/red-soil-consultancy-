@@ -40,7 +40,7 @@ export default async function Terms() {
 
       <h2>2. What Red Soil does</h2>
       <p>
-        Red Soil is an introduction and coordination service for home interiors, home renovation, and buying or selling property. You tell us what you need, we help you find suitable partners, and we help arrange consultations, site visits and next steps.
+        Red Soil is an introduction and coordination service for home interiors, home renovation, and buying property. You tell us what you need, we help you find suitable partners, and we help arrange consultations, site visits and next steps.
       </p>
       <p>
         Red Soil is not itself an interior designer, contractor or builder, and does not carry out interior or construction work. Unless we tell you otherwise in writing, we are not your real estate broker, agent, valuer, lawyer, architect, engineer or financial adviser, and nothing on this site is professional advice of that kind.

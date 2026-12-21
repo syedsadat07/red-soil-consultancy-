@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { SERVICES } from "@/lib/options";
+import { OFFERED_SERVICES } from "@/lib/options";
 import type { Settings } from "@/lib/settings";
 import logo from "../../public/brand/redsoil-logo.png";
 
@@ -23,12 +23,12 @@ export function Footer({ settings: s }: { settings: Settings }) {
     <footer className="border-t border-line bg-ivory pb-20 xl:pb-0">
       <div className="wrap section grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
-          <Image src={logo} alt="Red Soil" className="h-14 w-auto" />
-          <p className="mt-4 max-w-xs text-muted">One point of contact for home interiors, renovation and real estate, starting in Bengaluru.</p>
+          <Image src={logo} alt="Red Soil" className="h-20 w-auto" />
+          <p className="mt-4 max-w-xs text-muted">One point of contact for home interiors, renovation and real estate.</p>
         </div>
         <div>
           <h2 className="text-base">Services</h2>
-          <ul className={list}>{SERVICES.map((x) => <li key={x.id}><Link href={x.href}>{x.label}</Link></li>)}</ul>
+          <ul className={list}>{OFFERED_SERVICES.map((x) => <li key={x.id}><Link href={x.href}>{x.label}</Link></li>)}</ul>
         </div>
         <div>
           <h2 className="text-base">Quick links</h2>
@@ -44,7 +44,6 @@ export function Footer({ settings: s }: { settings: Settings }) {
       </div>
       <div className="border-t border-line">
         <div className="wrap flex flex-col gap-3 py-6 text-sm text-muted">
-          <p className="max-w-3xl">{s.disclosure}</p>
           <p className="flex flex-wrap gap-x-6 gap-y-1">
             <span>© {new Date().getFullYear()} {s.businessName}. All rights reserved.</span>
             <Link href="/privacy" className="underline">Privacy Policy</Link>

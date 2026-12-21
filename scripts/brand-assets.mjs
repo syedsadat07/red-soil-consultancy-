@@ -1,88 +1,71 @@
-// Builds web logo files from assets/logo-original.jpg.
-// Removes only the white that is outside the orange house mark, so the white
-// Devanagari letters inside the mark stay white.
+// Builds the web logo files and icons from assets/logo-original.jpg, a two-colour line logo on white.
+// The white background becomes transparent and each pixel takes one of the two inks, so there is
+// no pale fringe when the logo sits on a dark photo.
 import sharp from "sharp";
+import { writeFile } from "node:fs/promises";
 
 const SRC = "assets/logo-original.jpg";
 const { data, info } = await sharp(SRC).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
 const { width: W, height: H } = info;
 
-const isWhite = (i) => data[i] > 225 && data[i + 1] > 225 && data[i + 2] > 225;
-const isOrange = (i) => data[i] > 180 && data[i + 1] > 60 && data[i + 1] < 160 && data[i + 2] < 90;
+const isOrange = (i) => data[i] - data[i + 2] > 14;
 
-// Sample the logo orange from solid orange pixels.
-let r = 0, g = 0, b = 0, n = 0;
-for (let i = 0; i < data.length; i += 4) {
-  if (data[i] > 200 && data[i + 1] > 80 && data[i + 1] < 135 && data[i + 2] < 60) {
-    r += data[i]; g += data[i + 1]; b += data[i + 2]; n++;
+// Sample each ink from its solid pixels.
+function sample(test) {
+  let r = 0, g = 0, b = 0, n = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    if (test(i)) { r += data[i]; g += data[i + 1]; b += data[i + 2]; n++; }
   }
+  return [r, g, b].map((v) => Math.round(v / n));
 }
-const hex = "#" + [r, g, b].map((v) => Math.round(v / n).toString(16).padStart(2, "0")).join("");
+const ORANGE = sample((i) => data[i] - data[i + 2] > 110);
+const DARK = sample((i) => data[i] < 60 && data[i + 1] < 65 && data[i + 2] < 75);
+const hex = (c) => "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("");
 
-const seen = new Uint8Array(W * H);
-for (let start = 0; start < W * H; start++) {
-  if (seen[start] || !isWhite(start * 4)) continue;
-  const stack = [start];
-  const region = [];
-  let edge = false, orange = 0, dark = 0;
-  seen[start] = 1;
-  while (stack.length) {
-    const p = stack.pop();
-    region.push(p);
+// Opacity is how far a pixel has moved from white towards its ink.
+const alpha = new Uint8Array(W * H);
+let left = W, top = H, right = 0, bottom = 0;
+for (let p = 0; p < W * H; p++) {
+  const i = p * 4;
+  const orange = isOrange(i);
+  const ink = orange ? ORANGE : DARK;
+  // Both inks are low in blue, so blue gives the opacity, including where the two lines cross.
+  const a = Math.min(1, Math.max(0, (255 - data[i + 2]) / (255 - ink[2])));
+  if (a < 0.08) continue; // background noise from the JPEG
+  alpha[p] = Math.round(a * 255);
+  if (a > 0.5) {
     const x = p % W, y = (p / W) | 0;
-    if (x === 0 || y === 0 || x === W - 1 || y === H - 1) edge = true;
-    for (const [nx, ny] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]) {
-      if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
-      const q = ny * W + nx;
-      if (isWhite(q * 4)) {
-        if (!seen[q]) { seen[q] = 1; stack.push(q); }
-      } else {
-        // look a few pixels further past the anti-aliased rim
-        const fx = Math.min(W - 1, Math.max(0, x + (nx - x) * 3));
-        const fy = Math.min(H - 1, Math.max(0, y + (ny - y) * 3));
-        const f = (fy * W + fx) * 4;
-        if (isOrange(f)) orange++; else dark++;
-      }
-    }
-  }
-  const insideMark = !edge && orange > dark * 0.35;
-  if (!insideMark) for (const p of region) data[p * 4 + 3] = 0;
-}
-
-// Soften the light fringe next to removed pixels.
-const alpha = (p) => data[p * 4 + 3];
-const fringe = [];
-for (let y = 1; y < H - 1; y++) {
-  for (let x = 1; x < W - 1; x++) {
-    const p = y * W + x, i = p * 4;
-    if (alpha(p) === 0) continue;
-    const touches = !alpha(p - 1) || !alpha(p + 1) || !alpha(p - W) || !alpha(p + W);
-    if (touches && data[i] > 170 && data[i + 1] > 170 && data[i + 2] > 170) {
-      fringe.push([i, Math.max(0, Math.round((255 - Math.min(data[i], data[i + 1], data[i + 2])) * 3))]);
-    }
+    left = Math.min(left, x); right = Math.max(right, x);
+    top = Math.min(top, y); bottom = Math.max(bottom, y);
   }
 }
-for (const [i, a] of fringe) data[i + 3] = Math.min(255, a);
+const PAD = 4;
+const box = { left: left - PAD, top: top - PAD, width: right - left + 1 + PAD * 2, height: bottom - top + 1 + PAD * 2 };
 
-const cut = sharp(data, { raw: { width: W, height: H, channels: 4 } });
-const trimmed = await cut.png().toBuffer();
-await sharp(trimmed).trim().png().toFile("public/brand/redsoil-logo.png");
+async function write(file, darkAs) {
+  const out = Buffer.alloc(W * H * 4);
+  for (let p = 0; p < W * H; p++) {
+    const ink = isOrange(p * 4) ? ORANGE : darkAs;
+    out.set([ink[0], ink[1], ink[2], alpha[p]], p * 4);
+  }
+  await sharp(out, { raw: info }).extract(box).png().toFile(file);
+}
+await write("public/brand/redsoil-logo.png", DARK);
+// Over photos and video the dark lines and lettering turn white.
+await write("public/brand/redsoil-logo-light.png", [255, 255, 255]);
 
-// Square house mark for favicons (the wordmark is unreadable at icon sizes).
-const mark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<rect width="64" height="64" rx="16" fill="${hex}"/>
-<path d="M9 33 32 14l23 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M44 17v8" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
-<g fill="#fff"><rect x="23" y="34" width="8" height="8"/><rect x="33" y="34" width="8" height="8"/><rect x="23" y="44" width="8" height="8"/><rect x="33" y="44" width="8" height="8"/></g>
+// The house alone for favicons (the wordmark is unreadable at icon sizes), redrawn with
+// heavier lines so it survives at 32px.
+const mark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="553 180 240 240">
+<rect x="553" y="180" width="240" height="240" rx="48" fill="#fff"/>
+<g fill="none" stroke-width="14" stroke-linecap="square">
+<path d="M775 290 672 217 570 290V378H618V318H664" stroke="${hex(ORANGE)}"/>
+<path d="M738 224V318H672V378H774V322" stroke="${hex(DARK)}"/>
+</g>
 </svg>`;
-const { writeFile, mkdir } = await import("node:fs/promises");
-await mkdir("src/app", { recursive: true });
 await writeFile("src/app/icon.svg", mark);
-await sharp(Buffer.from(mark), { density: 512 }).resize(180, 180).png().toFile("src/app/apple-icon.png");
-for (const size of [32, 192, 512]) {
-  await sharp(Buffer.from(mark), { density: 1024 }).resize(size, size).png().toFile(`public/brand/icon-${size}.png`);
-}
-console.log("Logo orange:", hex, "| source size:", `${W}x${H}`);
+const png = (size) => sharp(Buffer.from(mark), { density: 288 }).resize(size, size).png();
+await png(180).toFile("src/app/apple-icon.png");
+for (const size of [32, 192, 512]) await png(size).toFile(`public/brand/icon-${size}.png`);
 
-// The white-lettered version, for use over photos and video.
-await import("./brand-logo-light.mjs");
+console.log("Inks:", hex(ORANGE), hex(DARK), "| logo:", `${box.width}x${box.height}`);

@@ -2,7 +2,7 @@ import { ActionForm } from "@/components/admin/ActionForm";
 import { Field, Panel, Title } from "@/components/admin/ui";
 import { requireUser } from "@/lib/auth";
 import { ALL_BUDGETS, ALL_PROPERTY_TYPES } from "@/lib/booking";
-import { LEAD_SOURCES, SERVICES } from "@/lib/options";
+import { LEAD_SOURCES, OFFERED_SERVICES } from "@/lib/options";
 import { createLead } from "../../../actions/leads";
 import { WaterButton } from "@/components/ui/water-ripple-button";
 
@@ -17,7 +17,7 @@ export default async function NewLead() {
           <Field label="Customer name"><input name="name" className="field" required /></Field>
           <Field label="Mobile number"><input name="mobile" type="tel" className="field" required /></Field>
           <Field label="Email (optional)"><input name="email" type="email" className="field" /></Field>
-          <Field label="Service"><select name="service" className="field" required><option value="">Choose</option>{SERVICES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></Field>
+          <Field label="Service"><select name="service" className="field" required><option value="">Choose</option>{OFFERED_SERVICES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></Field>
           <Field label="Source"><select name="source" className="field" required><option value="">Choose</option>{LEAD_SOURCES.map((s) => <option key={s}>{s}</option>)}</select></Field>
           <Field label="Campaign (optional)"><input name="campaign" className="field" /></Field>
           <Field label="Property type"><select name="propertyType" className="field"><option value="">Not known</option>{ALL_PROPERTY_TYPES.map((s) => <option key={s}>{s}</option>)}</select></Field>

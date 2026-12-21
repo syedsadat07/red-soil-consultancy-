@@ -6,7 +6,7 @@ import { query } from "@/lib/db";
 import { BUDGET_GROUPS } from "@/lib/booking";
 import { dateTime, day } from "@/lib/format";
 import { leadWhere } from "@/lib/lead-query";
-import { CONVERTED_STATUS, LEAD_SOURCES, LEAD_STATUSES, SERVICES, serviceLabel } from "@/lib/options";
+import { CONVERTED_STATUS, LEAD_SOURCES, LEAD_STATUSES, OFFERED_SERVICES, serviceLabel } from "@/lib/options";
 import { WaterButton } from "@/components/ui/water-ripple-button";
 
 type Search = Promise<Record<string, string | undefined>>;
@@ -45,7 +45,7 @@ export default async function Leads({ searchParams }: { searchParams: Search }) 
         </span>
       }>Leads</Title>
       <nav aria-label="Service" className="mb-4 flex flex-wrap gap-2">
-        {[["", "All enquiries"], ...SERVICES.map((s): [string, string] => [s.id, s.label])].map(([id, label]) => (
+        {[["", "All enquiries"], ...OFFERED_SERVICES.map((s): [string, string] => [s.id, s.label])].map(([id, label]) => (
           <Link key={id} href={id ? `?service=${id}` : "/admin/leads"} aria-current={(q.service ?? "") === id ? "page" : undefined}
             className={`rounded-full border px-4 py-1.5 font-semibold ${(q.service ?? "") === id ? "border-ink bg-ink text-ivory" : "border-line bg-card"}`}>{label}</Link>
         ))}
@@ -53,7 +53,7 @@ export default async function Leads({ searchParams }: { searchParams: Search }) 
       <form className="card mb-4 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5">
         {input("q", "Name, mobile or ID")}
         {select("status", "Status", [...LEAD_STATUSES])}
-        {select("service", "Service", SERVICES.map((s) => [s.id, s.label]))}
+        {select("service", "Service", OFFERED_SERVICES.map((s) => [s.id, s.label]))}
         {select("source", "Source", [...LEAD_SOURCES])}
         <label><span className="label text-sm">Budget</span>
           <select name="budget" defaultValue={q.budget ?? ""} className="field">

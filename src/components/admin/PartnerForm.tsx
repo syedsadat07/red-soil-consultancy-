@@ -1,7 +1,7 @@
 import { savePartner } from "@/app/admin/actions/partners";
 import { BUDGET_BANDS } from "@/lib/booking";
 import {
-  AGREEMENT_STATUSES, PARTNER_AVAILABILITY, PARTNER_SERVICES, PARTNER_STATUSES, PRICE_BASES, PROJECT_TYPES, SERVICES, SPECIALITIES, VERIFICATION_CHECKS,
+  AGREEMENT_STATUSES, PARTNER_AVAILABILITY, PARTNER_SERVICES, PARTNER_STATUSES, PRICE_BASES, PROJECT_TYPES, OFFERED_SERVICES, SPECIALITIES, VERIFICATION_CHECKS,
 } from "@/lib/options";
 import type { Partner } from "@/lib/partners";
 import { ActionForm } from "./ActionForm";
@@ -27,12 +27,12 @@ export function PartnerForm({ p }: { p?: Partner }) {
           {input("brandName", "Brand or company name", p?.brand_name, { required: true })}
           {input("shortDescription", "Short introduction", p?.short_description, { maxLength: 200 })}
           <Field label="Full description" wide><textarea name="description" rows={5} defaultValue={p?.description} className="field" /></Field>
-          {group("Service categories (which of the four booking services they handle)", <Checks name="categories" options={SERVICES.map((s) => ({ id: s.id, label: s.label }))} selected={p?.categories ?? []} />)}
+          {group("Service categories (which booking services they handle)", <Checks name="categories" options={OFFERED_SERVICES.map((s) => ({ id: s.id, label: s.label }))} selected={p?.categories ?? []} />)}
           {group("Services offered", <Checks name="services" options={PARTNER_SERVICES} selected={p?.services ?? []} />)}
           {group("Specialities and design styles", <Checks name="specialities" options={SPECIALITIES} selected={p?.specialities ?? []} />)}
           {group("Project types", <Checks name="projectTypes" options={PROJECT_TYPES} selected={p?.project_types ?? []} />)}
           {group("Budgets they take on: interiors and renovation", <Checks name="budgetBands" options={[...new Set([...BUDGET_BANDS.interiors, ...BUDGET_BANDS.renovation])]} selected={p?.budget_bands ?? []} />)}
-          {group("Budgets they take on: buying and selling property", <Checks name="budgetBands" options={BUDGET_BANDS.property} selected={p?.budget_bands ?? []} />)}
+          {group("Budgets they take on: buying property", <Checks name="budgetBands" options={BUDGET_BANDS.property} selected={p?.budget_bands ?? []} />)}
           {input("areas", "Areas served (comma separated)", p?.areas.join(", "), { placeholder: "Whitefield, Sarjapur Road" })}
           {input("cities", "Cities served (comma separated)", p?.cities.join(", "), { placeholder: "Bengaluru" })}
           {input("experience", "Experience", p?.experience, { placeholder: "e.g. 12 years, 300+ homes", maxLength: 120 })}

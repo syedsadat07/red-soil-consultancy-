@@ -25,9 +25,9 @@ export default async function Home() {
 
       <section aria-labelledby="partners-title" className="bg-ivory">
         <div className="wrap section">
-          <h2 id="partners-title" className="h2">Interior partners</h2>
           {featured.length ? (
             <>
+              <h2 id="partners-title" className="h2">Interior partners</h2>
               <ul className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {featured.map((p) => <li key={p.id}><PartnerCard partner={p} /></li>)}
               </ul>
@@ -38,34 +38,15 @@ export default async function Home() {
               </div>
             </>
           ) : (
-            <div className="mt-6 grid gap-8 lg:grid-cols-2">
-              <div>
-                <p className="lead">We're onboarding our first partner brands. A brand appears here only after a signed agreement and permission to show it. More partners coming soon.</p>
-                <WaterButton href="/free-consultation?service=home-interiors" className="btn btn-primary mt-6" data-cta="partners-empty">Ask us to find a designer</WaterButton>
-              </div>
-              <div className="card p-6">
-                <h3 className="h3">What you'll be able to compare</h3>
+            <div className="card p-6">
+                <h3 id="partners-title" className="h3">What you'll be able to compare</h3>
                 <dl className="mt-3 divide-y divide-line">
                   {[["Services", "Full home, modular kitchen, wardrobes and more"], ["Specialities", "Design styles each brand has confirmed"], ["Price range", "Indicative, with the pricing basis stated"], ["Coverage", "Areas and cities served"], ["Portfolio", "Approved project photos"]].map(([k, v]) => (
                     <div key={k} className="grid grid-cols-[8rem_1fr] gap-3 py-2.5"><dt className="font-semibold">{k}</dt><dd className="text-muted">{v}</dd></div>
                   ))}
                 </dl>
-              </div>
             </div>
           )}
-        </div>
-      </section>
-
-      <section aria-labelledby="studios-title" className="wrap py-14">
-        <div className="card flex flex-col gap-5 p-7 md:flex-row md:items-center md:justify-between md:p-10">
-          <div>
-            <h2 id="studios-title" className="h3">Are you an interior design studio?</h2>
-            <p className="mt-2 max-w-2xl text-muted">Receive structured briefs that fit your locality, services and budget range, and reply with clear itemised proposals.</p>
-          </div>
-          <div className="flex shrink-0 flex-wrap gap-3">
-            <WaterButton href="/for-designers" className="btn btn-primary">Apply to list your studio</WaterButton>
-            <WaterButton href="/designer/login" className="btn btn-secondary">Partner login</WaterButton>
-          </div>
         </div>
       </section>
 

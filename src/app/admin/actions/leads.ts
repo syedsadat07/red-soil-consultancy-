@@ -13,7 +13,7 @@ import { newAccessToken } from "@/lib/private-files";
 import { siteUrl } from "@/lib/leads";
 import {
   ACTIVITY_TYPES, APPOINTMENT_STATUSES, CLOSED_STATUSES, CONSENT_VERSION, LEAD_SOURCES, LEAD_STATUSES, LOST_REASONS, NOT_YET_CONTACTED,
-  QUALIFIED_STATUSES, REASON_STATUSES, MOBILE_RE, SERVICE_IDS, normaliseMobile, serviceLabel, sqlList, type LeadStatus,
+  QUALIFIED_STATUSES, REASON_STATUSES, MOBILE_RE, OFFERED_SERVICE_IDS, normaliseMobile, serviceLabel, sqlList, type LeadStatus,
 } from "@/lib/options";
 import { id, isDate, isTime, oneOf, str, type ActionResult } from "./shared";
 
@@ -288,7 +288,7 @@ export async function createLead(f: FormData): Promise<ActionResult> {
   const consentHow = str(f, "consentHow", 300);
   if (name.length < 2) return { error: "Enter the customer's name." };
   if (!MOBILE_RE.test(mobile)) return { error: "Enter a 10-digit Indian mobile number." };
-  if (!oneOf(service, SERVICE_IDS)) return { error: "Choose a service." };
+  if (!oneOf(service, OFFERED_SERVICE_IDS)) return { error: "Choose a service." };
   if (!oneOf(source, LEAD_SOURCES)) return { error: "Choose where the enquiry came from." };
   if (f.get("consent") !== "on" || !consentHow) return { error: "Confirm the customer agreed to be contacted, and note how." };
   const duplicate = await one<{ ref: string }>(`SELECT ref FROM leads WHERE mobile = $1 AND status NOT IN (${sqlList(CLOSED_STATUSES)}) ORDER BY id DESC`, [mobile]);

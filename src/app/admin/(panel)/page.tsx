@@ -4,7 +4,7 @@ import { leadScope } from "@/lib/admin";
 import { can, requireUser } from "@/lib/auth";
 import { one, query } from "@/lib/db";
 import { day } from "@/lib/format";
-import { CLOSED_STATUSES, CONVERTED_STATUS, SERVICES, serviceLabel, sqlList } from "@/lib/options";
+import { CLOSED_STATUSES, CONVERTED_STATUS, OFFERED_SERVICES, serviceLabel, sqlList } from "@/lib/options";
 import { addDays, todayIST } from "@/lib/slots";
 import { WaterButton } from "@/components/ui/water-ripple-button";
 
@@ -81,7 +81,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         <Stat label="Lost" value={n!.lost} />
       </div>
       <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-        {SERVICES.map((s) => (
+        {OFFERED_SERVICES.map((s) => (
           <Stat key={s.id} label={s.label} value={byService.find((r) => r.label === s.id)?.value ?? 0} href={`/admin/leads?service=${s.id}`} hint="enquiries" />
         ))}
       </div>

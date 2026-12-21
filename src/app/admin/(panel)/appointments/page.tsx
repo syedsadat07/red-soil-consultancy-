@@ -5,7 +5,7 @@ import { leadScope, staff } from "@/lib/admin";
 import { requireUser } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { day } from "@/lib/format";
-import { APPOINTMENT_STATUSES, SERVICES, serviceLabel } from "@/lib/options";
+import { APPOINTMENT_STATUSES, OFFERED_SERVICES, serviceLabel } from "@/lib/options";
 import { todayIST } from "@/lib/slots";
 import { WaterButton } from "@/components/ui/water-ripple-button";
 
@@ -43,7 +43,7 @@ export default async function Appointments({ searchParams }: { searchParams: Sea
         <label><span className="label text-sm">Show</span><select name="view" defaultValue={view} className="field"><option value="upcoming">Upcoming</option><option value="all">All, newest first</option></select></label>
         <label><span className="label text-sm">Date</span><input type="date" name="date" defaultValue={q.date} className="field" /></label>
         <label><span className="label text-sm">Status</span><select name="status" defaultValue={q.status ?? ""} className="field"><option value="">Any</option>{APPOINTMENT_STATUSES.map((s) => <option key={s}>{s}</option>)}</select></label>
-        <label><span className="label text-sm">Service</span><select name="service" defaultValue={q.service ?? ""} className="field"><option value="">Any</option>{SERVICES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
+        <label><span className="label text-sm">Service</span><select name="service" defaultValue={q.service ?? ""} className="field"><option value="">Any</option>{OFFERED_SERVICES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
         <label><span className="label text-sm">Team member</span><select name="assigned" defaultValue={q.assigned ?? ""} className="field"><option value="">Anyone</option>{people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
         <div className="flex items-end gap-3"><WaterButton className="btn btn-primary btn-sm">Filter</WaterButton><Link href="/admin/appointments" className="link pb-2">Clear</Link></div>
       </form>

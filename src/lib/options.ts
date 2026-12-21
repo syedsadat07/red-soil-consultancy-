@@ -12,6 +12,13 @@ export type ServiceId = (typeof SERVICES)[number]["id"];
 export const SERVICE_IDS = SERVICES.map((s) => s.id) as [ServiceId, ...ServiceId[]];
 export const serviceLabel = (id: string | null | undefined) => SERVICES.find((s) => s.id === id)?.label ?? id ?? "Not provided";
 
+/** What customers can ask for today. "Sell a Property" is withdrawn; it stays above so older enquiries still read correctly. */
+export const OFFERED_SERVICES = SERVICES.filter(
+  (s): s is Exclude<(typeof SERVICES)[number], { id: "sell-property" }> => s.id !== "sell-property",
+);
+export type OfferedServiceId = (typeof OFFERED_SERVICES)[number]["id"];
+export const OFFERED_SERVICE_IDS = OFFERED_SERVICES.map((s) => s.id) as [OfferedServiceId, ...OfferedServiceId[]];
+
 /** Older answers, kept so leads taken before the per-service forms still validate and display. */
 export const LEGACY_PROPERTY_TYPES = ["1 BHK", "2 BHK", "3 BHK", "4 BHK / Villa", "Commercial Property", "Plot / Land"] as const;
 export const LEGACY_BUDGETS = ["Below ₹3 Lakhs", "₹3–5 Lakhs", "₹5–10 Lakhs", "₹10–20 Lakhs", "₹20–30 Lakhs", "Above ₹30 Lakhs", "Not decided"] as const;
@@ -117,7 +124,7 @@ export const SPECIALITIES = ["Modern", "Minimal", "Contemporary", "Traditional",
 export const PARTNER_SERVICES: readonly string[] = [
   ...new Set([
     ...INTERIOR_SCOPES, ...RENOVATION_SCOPES,
-    "Buyer representation", "Seller representation", "Property listings", "Site visits and inspections",
+    "Buyer representation", "Property listings", "Site visits and inspections",
   ]),
 ].filter((s) => s !== "Other");
 export const PROJECT_TYPES = ["Apartment", "Villa", "Independent house", "Commercial"] as const;

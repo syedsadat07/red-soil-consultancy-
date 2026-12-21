@@ -1,12 +1,12 @@
 // One set of enquiry rules, used by the form in the browser and by the server.
 import { z } from "zod";
 import { stepErrors as bookingErrors, SERVICE_STEPS, type FieldErrors } from "./booking";
-import { LIFESTYLE, MOBILE_RE, SERVICE_IDS, STYLES, normaliseMobile } from "./options";
+import { LIFESTYLE, MOBILE_RE, OFFERED_SERVICE_IDS, STYLES, normaliseMobile } from "./options";
 
 const text = (max: number) => z.string().trim().max(max, `Keep this under ${max} characters.`).default("");
 
 export const enquirySchema = z.object({
-  service: z.enum(SERVICE_IDS, { error: "Choose a service to continue." }),
+  service: z.enum(OFFERED_SERVICE_IDS, { error: "Choose a service to continue." }),
   propertyType: text(40),
   projectStatus: text(40),
   scope: z.array(z.string().max(40)).max(12).default([]),

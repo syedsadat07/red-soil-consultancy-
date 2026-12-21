@@ -43,7 +43,7 @@ export function HeroSlider() {
       return next === now.index ? now : { index: next, last: now.index, forward: ahead };
     });
 
-  // Keyed on the slide, so a line or arrow gives the new clip its full time.
+  // Keyed on the slide, so an arrow gives the new clip its full time.
   useEffect(() => {
     if (held || still) return;
     const timer = setTimeout(() => show(index + 1, true), EVERY_MS);
@@ -96,29 +96,10 @@ export function HeroSlider() {
         })}
       </ul>
       <p className="sr-only" aria-live={held || still ? "polite" : "off"}>{SLIDES[index].room}</p>
-      {/* Darkens the videos so the white text stays readable. */}
-      <div aria-hidden="true" className="absolute inset-0 bg-linear-to-b from-black/55 via-black/60 to-black/45" />
+      {/* A light shade: the videos stay bright and the white text stays readable. */}
+      <div aria-hidden="true" className="absolute inset-0 bg-linear-to-b from-black/10 via-black/25 to-black/5" />
       <button type="button" onClick={() => show(index - 1, false)} aria-label="Previous video" className={`${arrow} left-3`}>‹</button>
       <button type="button" onClick={() => show(index + 1, true)} aria-label="Next video" className={`${arrow} right-3`}>›</button>
-      <div className="absolute inset-x-0 bottom-24 z-20 flex xl:bottom-3 justify-center gap-2">
-        {SLIDES.map((s, i) => (
-          <button
-            key={s.id}
-            type="button"
-            onClick={() => show(i, i > index)}
-            aria-label={`Show ${s.room.toLowerCase()} video`}
-            aria-current={i === index ? "true" : undefined}
-            className="group grid h-6 w-10 cursor-pointer place-items-center sm:w-12"
-          >
-            <span className="block h-0.5 w-full overflow-hidden bg-white/40 group-hover:bg-white/70">
-              {i === index && (
-                // Restarts with the timer, so the line is full just as the clip changes.
-                <span key={`${index}-${held}`} className={`block h-full bg-white ${held || still ? "" : "slide-progress"}`} style={{ animationDuration: `${EVERY_MS}ms` }} />
-              )}
-            </span>
-          </button>
-        ))}
-      </div>
     </div>
   );
 }

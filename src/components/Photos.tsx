@@ -30,7 +30,6 @@ export const PHOTOS = {
   keys: ["1722487631997-cf1e0f92c2c4", "A hand holding up the keys to a new home"],
   viewing: ["1758691736979-ff263c04b3d1", "A couple being shown a bright, empty home"],
   couple: ["1616587896595-51352538155b", "A couple relaxing in their living room"],
-  forSale: ["1725379448168-e33c5e09d47e", "A plain for sale sign in front of a house"],
   modernHome: ["1766603636700-e9d80473f40f", "A modern family home with a garden"],
   renovating: ["1741105820072-93a40ee4904c", "A home in the middle of renovation, walls opened up"],
   swatches: ["1667400104764-a5fd01a919b0", "A hand fanning out paint and material swatches"],
