@@ -13,7 +13,7 @@ export const PHOTOS = {
   kitchen: ["1602028915047-37269d1a73f7", "A modern white kitchen with a long island"],
   kitchenDark: ["1771371854543-bb274762389e", "A modular kitchen with wood and white cabinets"],
   bedroom: ["1765862835319-18fb6f8caff6", "A calm bedroom with a tailored headboard"],
-  wardrobe: ["1611048268330-53de574cae3b", "A walk-in wardrobe with lit shelving"],
+  wardrobe: ["1672137233327-37b0c1049e77", "A fitted wardrobe with sliding doors, a round mirror and lit shelves"],
   demolition: ["1634586648651-f1fb9ec10d90", "A room stripped back to bare walls for renovation"],
   plastering: ["1731168273756-e02cae42265b", "A worker plastering a wall"],
   workers: ["1505798577917-a65157d3320a", "A tradesperson working on a home renovation"],

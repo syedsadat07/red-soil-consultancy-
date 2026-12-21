@@ -31,7 +31,6 @@ export default async function Interiors() {
         art={<Photo name="livingLounge" eager drift className="aspect-[4/3] w-full" sizes="(min-width: 1024px) 40vw, 100vw" />}
       >
         <WaterButton href="/free-consultation?service=home-interiors" className="btn btn-primary" data-cta="interiors-head">Enquire now</WaterButton>
-        <WaterButton href="/partners" className="btn btn-secondary">Compare partners</WaterButton>
       </PageHead>
 
       <InteriorGallery />

@@ -5,7 +5,7 @@ import type { Settings } from "@/lib/settings";
 import logo from "../../public/brand/redsoil-logo.png";
 
 const QUICK = [
-  ["/partners", "Our Partners"], ["/how-it-works", "How It Works"], ["/about", "About Red Soil"],
+  ["/how-it-works", "How It Works"], ["/about", "About Red Soil"],
   ["/for-designers", "For design studios"], ["/contact", "Contact"],
 ] as const;
 
