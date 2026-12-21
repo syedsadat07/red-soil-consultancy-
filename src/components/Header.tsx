@@ -37,7 +37,7 @@ export function Header({ phone, whatsapp }: { phone: string; whatsapp: string })
     <header className="sticky top-0 z-40 border-b border-line bg-white xl:relative">
       <div className="wrap flex h-[4.75rem] items-center justify-between gap-4">
         <Link href="/" className="shrink-0" aria-label="Red Soil home">
-          <Image src={logo} alt="Red Soil" className="h-16 w-auto" priority />
+          <Image src={logo} alt="Red Soil" className="h-12 w-auto md:h-16" priority />
         </Link>
         <div className="hidden xl:block">
           <LiquidNavbar tone="light" compact={false} active={tapped ?? currentPage(pathname)} onChange={(i) => setTapped(i)} items={PAGES.map(({ href, label, icon, fx }) => ({ href, label, icon, fx }))} />
