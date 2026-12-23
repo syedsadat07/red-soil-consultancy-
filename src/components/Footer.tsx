@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { OFFERED_SERVICES } from "@/lib/options";
 import type { Settings } from "@/lib/settings";
+import logoLight from "../../public/brand/redsoil-logo-light.png";
 import logo from "../../public/brand/redsoil-logo.png";
 
 const QUICK = [
@@ -23,7 +24,8 @@ export function Footer({ settings: s }: { settings: Settings }) {
     <footer className="border-t border-line bg-ivory pb-20 xl:pb-0">
       <div className="wrap section grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
-          <Image src={logo} alt="Red Soil" className="h-20 w-auto" />
+          <Image src={logo} alt="Red Soil" className="h-20 w-auto dark:hidden" />
+          <Image src={logoLight} alt="Red Soil" className="hidden h-20 w-auto dark:block" />
           <p className="mt-4 max-w-xs text-muted">One point of contact for home interiors, renovation and real estate.</p>
         </div>
         <div>

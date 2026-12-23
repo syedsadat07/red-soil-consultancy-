@@ -7,5 +7,6 @@ export const dynamic = "force-dynamic";
 
 export default function DesignerRoot({ children }: { children: React.ReactNode }) {
   if (!DATABASE_READY) notFound();
-  return children;
+  // data-panel keeps these pages light, whatever theme was chosen on the website.
+  return <div data-panel>{children}</div>;
 }

@@ -18,7 +18,7 @@ const EVERY_MS = 5000;
 const VILLA_FILES: Record<string, string> = { "1920_1080_25fps": "14777096", "960_540_25fps": "14777092" };
 const video = (id: string, size: string) => `https://videos.pexels.com/video-files/${id}/${VILLA_FILES[size] ?? id}${VILLA_FILES[size] ? "_" : "-"}${size}.mp4`;
 const poster = (id: string, name: string) => `https://images.pexels.com/videos/${id}/${name}-${id}.jpeg?auto=compress&cs=tinysrgb&w=1280`;
-const arrow = "absolute top-1/2 z-20 hidden size-12 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-4xl leading-none text-white/80 hover:bg-ink/50 hover:text-white md:grid";
+const arrow = "absolute top-1/2 z-20 hidden size-12 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-4xl leading-none text-white/80 hover:bg-night/50 hover:text-white md:grid";
 
 export function HeroSlider() {
   // The clip on show, the one it is replacing, and which way they travel.

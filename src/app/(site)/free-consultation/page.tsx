@@ -61,9 +61,9 @@ export default async function FreeConsultation({ searchParams }: { searchParams:
               ))}
             </ol>
           </div>
-          <div className="rounded-[1.75rem] bg-ink p-6 text-ivory">
+          <div className="rounded-[1.75rem] bg-night p-6 text-white dark:border dark:border-line">
             <h2 className="h3 text-white">Your details stay yours</h2>
-            <p className="mt-2 text-ivory/80">You're under no obligation to choose a partner. Your details are shared with a partner only after you agree.</p>
+            <p className="mt-2 text-white/80">You're under no obligation to choose a partner. Your details are shared with a partner only after you agree.</p>
             {s.whatsapp && <a className="link mt-4 inline-block !text-soil" target="_blank" rel="noreferrer" href={`https://wa.me/${s.whatsapp.replace(/\D/g, "")}`}>Prefer to chat? Message us on WhatsApp</a>}
           </div>
         </aside>

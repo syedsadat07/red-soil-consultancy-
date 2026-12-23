@@ -76,7 +76,7 @@ export default async function MyProject({ params }: Props) {
                           <div>
                             <p className="font-display font-semibold tracking-tight text-2xl">{m.brand_name}</p>
                             <p className="text-sm text-muted">
-                              {isVerified(m.verification) && <span className="mr-2 font-semibold text-[#2f5a27]">✓ Verified</span>}
+                              {isVerified(m.verification) && <span className="mr-2 font-semibold text-ok">✓ Verified</span>}
                               {m.partner_response === "declined" ? "Can't take this project" : q ? `Proposal received${q.version > 1 ? ` (version ${q.version})` : ""}` : m.partner_response === "accepted" ? "Preparing a proposal" : "Reviewing your brief"}
                             </p>
                           </div>

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Playfair_Display } from "next/font/google";
+import { ThemeKeeper } from "@/components/ThemeToggle";
 import "./globals.css";
 
 // DM Sans for body text and menus: clean and friendly. Playfair Display for headings: an elegant serif that suits interiors.
@@ -15,10 +16,19 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#f9f8f5" };
 
+// Runs before the first paint, so a visitor who chose the dark theme never sees a white flash.
+const THEME_SCRIPT = `try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={`${sans.variable} ${serif.variable}`}>
-      <body>{children}</body>
+    <html lang="en-IN" data-theme="light" className={`${sans.variable} ${serif.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body>
+        <ThemeKeeper />
+        {children}
+      </body>
     </html>
   );
 }

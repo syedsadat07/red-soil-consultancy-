@@ -15,11 +15,11 @@ const tick = (
 export function ConsultHero({ responseTime }: { responseTime: string }) {
   const perks = ["No consultancy fee", "Verified partners only", "No obligation to choose", ...(responseTime ? [`We reply ${responseTime}`] : [])];
   return (
-    <section className="relative isolate overflow-hidden bg-ink text-white" aria-labelledby="consult-title">
+    <section className="relative isolate overflow-hidden bg-night text-white" aria-labelledby="consult-title">
       <div className="absolute inset-0 -z-10">
         <Photo name="livingWarm" eager drift className="h-full !rounded-none" sizes="100vw" focus="50% 60%" alt="" />
       </div>
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/95 via-ink/75 to-ink/25" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-night/95 via-night/75 to-night/25" />
       <div className="wrap grid gap-10 py-14 md:py-20 lg:grid-cols-[1.35fr_1fr] lg:items-center lg:py-24">
         <div className="hero-rise">
           <p className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[.2em] text-soil"><span aria-hidden="true" className="h-px w-8 bg-soil" />Free consultation</p>
@@ -38,7 +38,7 @@ export function ConsultHero({ responseTime }: { responseTime: string }) {
         <ol className="rounded-3xl border border-white/20 bg-white/10 p-6 backdrop-blur-md md:p-8" aria-label="How booking works">
           {STEPS.map(([title, text], i) => (
             <li key={title} className="consult-step flex gap-4 py-4 first:pt-0 last:pb-0" style={{ "--i": i } as React.CSSProperties}>
-              <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#dcb683] to-[#b8864f] font-display text-base font-semibold text-ink">{i + 1}</span>
+              <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#dcb683] to-[#b8864f] font-display text-base font-semibold text-night">{i + 1}</span>
               <div>
                 <h2 className="text-lg font-semibold leading-snug tracking-normal">{title}</h2>
                 <p className="mt-1 text-sm text-white/75">{text}</p>

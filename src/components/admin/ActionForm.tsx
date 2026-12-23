@@ -32,7 +32,7 @@ export function ActionForm({
       }}
     >
       <fieldset disabled={pending} className="contents">{children}</fieldset>
-      <p role="status" aria-live="polite" className={`empty:hidden col-span-full mt-2 font-semibold ${result.error ? "text-[#b3261e]" : "text-[#2f5a27]"}`}>
+      <p role="status" aria-live="polite" className={`empty:hidden col-span-full mt-2 font-semibold ${result.error ? "text-danger" : "text-ok"}`}>
         {pending ? "Saving…" : result.error || result.ok}
       </p>
     </form>

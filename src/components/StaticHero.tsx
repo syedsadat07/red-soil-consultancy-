@@ -6,7 +6,7 @@ import { WaterButton } from "@/components/ui/water-ripple-button";
 
 export function Hero() {
   return (
-    <section className="relative isolate flex min-h-[34rem] items-center overflow-hidden bg-ink text-white lg:min-h-[calc(100svh-4.75rem-1px)]">
+    <section className="relative isolate flex min-h-[34rem] items-center overflow-hidden bg-night text-white lg:min-h-[calc(100svh-4.75rem-1px)]">
       <div className="hero-rise wrap relative z-10 pb-20 pt-28 text-center [text-shadow:0_1px_3px_rgb(0_0_0/.55),0_2px_24px_rgb(0_0_0/.55)] md:px-20 [&_.btn]:text-shadow-none">
         <h1 className="mx-auto max-w-5xl font-[family-name:var(--font-serif)] text-[clamp(2.6rem,7.5vw,5.75rem)] font-normal leading-[1.08] tracking-normal">Red Soil Consultancy</h1>
         <p className="mx-auto mt-4 max-w-xl text-balance text-base font-semibold text-white sm:text-xl">Your Space. Our Expertise. The Right Connection.</p>
