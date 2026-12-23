@@ -2,7 +2,11 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   serverExternalPackages: ["@electric-sql/pglite"],
-  experimental: { serverActions: { bodySizeLimit: "4mb" } },
+  experimental: {
+    serverActions: { bodySizeLimit: "4mb" },
+    // Hostinger's build server blocks the local connections PostCSS child processes need.
+    turbopackPluginRuntimeStrategy: "workerThreads",
+  },
   poweredByHeader: false,
   // Hides the round "N" badge in development, which covered the bar on phones. Errors still show.
   devIndicators: false,
