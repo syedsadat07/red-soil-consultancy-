@@ -10,8 +10,14 @@ const config: NextConfig = {
   poweredByHeader: false,
   // Hides the round "N" badge in development, which covered the bar on phones. Errors still show.
   devIndicators: false,
+  // One address per page: www goes to the main domain, so search engines don't see two copies of the site.
+  async redirects() {
+    return [{ source: "/:path*", has: [{ type: "host", value: "www.redsoilconsultancy.in" }], destination: "https://redsoilconsultancy.in/:path*", permanent: true }];
+  },
   async headers() {
     return [
+      // The Vercel copy still works, but stays out of search results for the same reason.
+      { source: "/:path*", has: [{ type: "host", value: ".*\\.vercel\\.app" }], headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
       {
         source: "/:path*",
         headers: [

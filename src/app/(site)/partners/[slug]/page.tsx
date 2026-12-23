@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PartnerBadges, PartnerLogo } from "@/components/PartnerCard";
+import { Breadcrumbs } from "@/components/StructuredData";
 import { day, priceRange } from "@/lib/format";
 import { publicPartners } from "@/lib/partners";
+import { pageMeta } from "@/lib/seo";
 import { WaterButton } from "@/components/ui/water-ripple-button";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -11,7 +13,8 @@ const find = async (slug: string) => (await publicPartners()).find((p) => p.slug
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await find((await params).slug);
-  return p ? { title: p.brand_name, description: p.short_description, alternates: { canonical: `/partners/${p.slug}` } } : {};
+  if (!p) notFound();
+  return pageMeta({ title: p.brand_name, description: p.short_description, path: `/partners/${p.slug}` });
 }
 
 export default async function PartnerProfile({ params }: Props) {
@@ -28,6 +31,7 @@ export default async function PartnerProfile({ params }: Props) {
   ];
   return (
     <div className="wrap section">
+      <Breadcrumbs trail={[["Our Partners", "/partners"], [p.brand_name, `/partners/${p.slug}`]]} />
       <Link href="/partners" className="link">All partners</Link>
       <div className="mt-6 flex flex-wrap items-center gap-5">
         <PartnerLogo partner={p} className="h-20 w-20" />

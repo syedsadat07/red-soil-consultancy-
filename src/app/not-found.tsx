@@ -1,5 +1,7 @@
-import Link from "next/link";
+import type { Metadata } from "next";
 import { WaterButton } from "@/components/ui/water-ripple-button";
+
+export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (

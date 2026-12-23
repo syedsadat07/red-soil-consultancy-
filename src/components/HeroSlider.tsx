@@ -88,8 +88,9 @@ export function HeroSlider() {
                   className="h-full w-full object-cover"
                 />
               ) : (
+                // The first picture is what visitors see first, so it loads ahead of the ones still waiting.
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={poster(s.id, s.still)} alt={s.alt} decoding="async" className="h-full w-full object-cover" />
+                <img src={poster(s.id, s.still)} alt={s.alt} fetchPriority={i ? undefined : "high"} loading={i ? "lazy" : "eager"} decoding="async" className="h-full w-full object-cover" />
               )}
             </li>
           );

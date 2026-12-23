@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalDraft } from "@/components/LegalDraft";
+import { Breadcrumbs } from "@/components/StructuredData";
 import { getSettings } from "@/lib/settings";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
+const PAGE = {
   title: "Terms & Conditions",
   description: "The terms on which Red Soil connects you with home interiors, renovation and real estate providers.",
-  alternates: { canonical: "/terms" },
+  path: "/terms",
 };
+export const metadata: Metadata = pageMeta(PAGE);
 
 export default async function Terms() {
   const s = await getSettings();
@@ -19,6 +22,7 @@ export default async function Terms() {
   );
   return (
     <article className="wrap section prose-page">
+      <Breadcrumbs trail={[["Terms & Conditions", PAGE.path]]} />
       <h1 className="h1">Terms &amp; Conditions</h1>
       <p className="text-muted">Last updated 20 December 2026</p>
       <LegalDraft reviewed={s.legalReviewed} />

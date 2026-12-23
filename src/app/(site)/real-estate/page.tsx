@@ -3,13 +3,16 @@ import Link from "next/link";
 import { Photo, type PhotoName } from "@/components/Photos";
 import { PropertyCare, PropertyCollage } from "@/components/PhotoSections";
 import { FinalCta, PageHead } from "@/components/Sections";
+import { Breadcrumbs, ServiceData } from "@/components/StructuredData";
+import { pageMeta } from "@/lib/seo";
 import { WaterButton } from "@/components/ui/water-ripple-button";
 
-export const metadata: Metadata = {
-  title: "Buy Property in Bengaluru",
-  description: "Assistance to buy residential, commercial and land assets. Share your brief and Red Soil helps you connect with suitable property professionals.",
-  alternates: { canonical: "/real-estate" },
+const PAGE = {
+  title: "Buy Property in Bengaluru: Homes, Commercial & Land",
+  description: "Looking to buy a flat, villa, commercial space or plot in Bengaluru? Share your area and budget, and Red Soil connects you with suitable property professionals.",
+  path: "/real-estate",
 };
+export const metadata: Metadata = pageMeta(PAGE);
 
 const PATHS = [
   {
@@ -22,7 +25,9 @@ const PATHS = [
 export default function RealEstate() {
   return (
     <>
-      <PageHead title="Real estate help, from one first conversation" intro="Share what you want to buy and we take it from there.">
+      <Breadcrumbs trail={[["Real Estate", PAGE.path]]} />
+      <ServiceData name="Property buying assistance" description={PAGE.description} path={PAGE.path} />
+      <PageHead title="Buy property in Bengaluru, starting with one conversation" intro="Share what you want to buy and we take it from there.">
         {PATHS.map((p) => <WaterButton key={p.id} href={`#${p.id}`} className="btn btn-secondary">{p.title}</WaterButton>)}
       </PageHead>
       <PropertyCollage />

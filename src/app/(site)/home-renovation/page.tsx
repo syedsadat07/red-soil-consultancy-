@@ -3,13 +3,16 @@ import Link from "next/link";
 import { Photo } from "@/components/Photos";
 import { RENOVATION_PHOTOS, RenovationJourney } from "@/components/PhotoSections";
 import { FinalCta, PageHead, Process } from "@/components/Sections";
+import { Breadcrumbs, ServiceData } from "@/components/StructuredData";
+import { pageMeta } from "@/lib/seo";
 import { WaterButton } from "@/components/ui/water-ripple-button";
 
-export const metadata: Metadata = {
-  title: "Home Renovation in Bengaluru",
-  description: "Kitchen, bathroom, painting, civil, electrical and complete renovations. Red Soil helps you connect with suitable providers, with no consultancy fee.",
-  alternates: { canonical: "/home-renovation" },
+const PAGE = {
+  title: "Home & Kitchen Renovation in Bengaluru",
+  description: "Kitchen, bathroom, painting, civil, electrical or full home renovation in Bengaluru. Red Soil connects you with suitable providers, with no consultancy fee.",
+  path: "/home-renovation",
 };
+export const metadata: Metadata = pageMeta(PAGE);
 
 const TYPES = [
   ["Complete renovation", "Multiple rooms or the whole home, planned in one sequence."],
@@ -23,8 +26,10 @@ const TYPES = [
 export default function Renovation() {
   return (
     <>
+      <Breadcrumbs trail={[["Home Renovation", PAGE.path]]} />
+      <ServiceData name="Home renovation" description={PAGE.description} path={PAGE.path} />
       <PageHead
-        title="Renovate without chasing five contractors"
+        title="Home renovation in Bengaluru, without chasing five contractors"
         intro="Describe what needs work once. We help you find providers who handle it and arrange the next steps."
         art={<Photo name="renovating" eager drift className="aspect-[4/3] w-full" sizes="(min-width: 1024px) 40vw, 100vw" />}
       >

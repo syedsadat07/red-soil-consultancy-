@@ -2,15 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PartnerExplorer } from "@/components/PartnerExplorer";
 import { FinalCta, PageHead } from "@/components/Sections";
+import { Breadcrumbs } from "@/components/StructuredData";
 import { publicPartners } from "@/lib/partners";
 import { getSettings } from "@/lib/settings";
+import { pageMeta } from "@/lib/seo";
 import { WaterButton } from "@/components/ui/water-ripple-button";
 
-export const metadata: Metadata = {
-  title: "Our Partners",
+const PAGE = {
+  title: "Interior Design Partners in Bengaluru",
   description: "See Red Soil's approved partner brands, their specialities, coverage and indicative price ranges, and compare up to four side by side.",
-  alternates: { canonical: "/partners" },
+  path: "/partners",
 };
+export const metadata: Metadata = pageMeta(PAGE);
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v.slice(0, 80) : "");
@@ -20,6 +23,7 @@ export default async function Partners({ searchParams }: { searchParams: Search 
   const [partners, s] = await Promise.all([publicPartners(), getSettings()]);
   return (
     <>
+      <Breadcrumbs trail={[["Our Partners", PAGE.path]]} />
       <PageHead title="Our partners" intro="Only brands with a signed agreement and permission to be shown appear here." />
       <div className="wrap section">
         {partners.length ? (

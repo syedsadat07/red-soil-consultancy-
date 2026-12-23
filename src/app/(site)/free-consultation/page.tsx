@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
 import { ConsultHero } from "@/components/ConsultHero";
 import { EnquiryForm } from "@/components/EnquiryForm";
+import { Breadcrumbs } from "@/components/StructuredData";
 import { scopeOptions } from "@/lib/booking";
 import { OFFERED_SERVICE_IDS, type OfferedServiceId } from "@/lib/options";
 import { publicPartners } from "@/lib/partners";
 import { getSettings } from "@/lib/settings";
 import { addDays, todayIST } from "@/lib/slots";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Start your project",
-  description: "Tell Red Soil about your interiors, renovation or property requirement.",
-  alternates: { canonical: "/free-consultation" },
+const PAGE = {
+  title: "Free Home & Property Consultation in Bengaluru",
+  description: "Book a free consultation for home interiors, renovation or buying property in Bengaluru. Tell us what you need once. No consultancy fee, no obligation.",
+  path: "/free-consultation",
 };
+export const metadata: Metadata = pageMeta(PAGE);
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
 const str = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
@@ -24,6 +27,7 @@ export default async function FreeConsultation({ searchParams }: { searchParams:
 
   return (
     <>
+      <Breadcrumbs trail={[["Free Consultation", PAGE.path]]} />
       <ConsultHero responseTime={s.responseTime} />
       <div className="bg-ivory">
       <div id="book" className="wrap grid scroll-mt-6 gap-8 py-10 lg:grid-cols-[1.7fr_1fr] lg:items-start lg:py-16">

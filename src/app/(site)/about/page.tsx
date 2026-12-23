@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
 import { FinalCta, PageHead, Strengths } from "@/components/Sections";
+import { Breadcrumbs } from "@/components/StructuredData";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "About Red Soil",
+const PAGE = {
+  title: "About Us: Home and Property Consultancy in Bengaluru",
   description: "Red Soil is a home improvement and real estate consultancy, starting in Bengaluru, that helps you find the right provider through one point of contact.",
-  alternates: { canonical: "/about" },
+  path: "/about",
 };
+export const metadata: Metadata = pageMeta(PAGE);
 
 export default function About() {
   return (
     <>
+      <Breadcrumbs trail={[["About Red Soil", PAGE.path]]} />
       <PageHead title="One point of contact for your home and property" intro="Red Soil is a home improvement and real estate consultancy, starting in Bengaluru." />
       <div className="wrap section prose-page">
         <h2>Why we exist</h2>
@@ -24,7 +28,7 @@ export default function About() {
           <li>We treat prices as indicative until a provider has quoted your project.</li>
         </ul>
         <h2>Where we work</h2>
-        <p>Bengaluru comes first. We will add areas and cities as we have capable partners and the capacity to support you there.</p>
+        <p>Bengaluru (Bangalore) comes first. We will add areas and cities as we have capable partners and the capacity to support you there.</p>
       </div>
       <Strengths />
       <FinalCta />

@@ -4,14 +4,17 @@ import { PartnerCard } from "@/components/PartnerCard";
 import { Photo } from "@/components/Photos";
 import { InteriorGallery } from "@/components/PhotoSections";
 import { FinalCta, PageHead } from "@/components/Sections";
+import { Breadcrumbs, ServiceData } from "@/components/StructuredData";
 import { publicPartners } from "@/lib/partners";
+import { pageMeta } from "@/lib/seo";
 import { WaterButton } from "@/components/ui/water-ripple-button";
 
-export const metadata: Metadata = {
-  title: "Home Interiors in Bengaluru",
-  description: "Modular kitchens, wardrobes and full-home interiors. Share your requirement once and Red Soil helps you find and compare suitable designers, with no consultancy fee.",
-  alternates: { canonical: "/home-interiors" },
+const PAGE = {
+  title: "Home Interiors & Modular Kitchens in Bengaluru",
+  description: "Find interior designers in Bengaluru for modular kitchens, wardrobes and full-home interiors. Share your needs once and compare, with no consultancy fee.",
+  path: "/home-interiors",
 };
+export const metadata: Metadata = pageMeta(PAGE);
 
 const WORK = [
   ["Full home interiors", "One plan for every room, from layout and storage to lighting and finishes."],
@@ -25,8 +28,10 @@ export default async function Interiors() {
   const partners = (await publicPartners()).filter((p) => p.services.some((s) => !["Real estate assistance", "Painting", "Civil and electrical", "Renovation"].includes(s)));
   return (
     <>
+      <Breadcrumbs trail={[["Home Interiors", PAGE.path]]} />
+      <ServiceData name="Home interiors" description={PAGE.description} path={PAGE.path} />
       <PageHead
-        title="Home interiors, matched to your budget"
+        title="Home interiors in Bengaluru, matched to your budget"
         intro="Whether you are planning, waiting for possession or ready to execute, tell us about your home and we help you find designers who fit."
         art={<Photo name="livingLounge" eager drift className="aspect-[4/3] w-full" sizes="(min-width: 1024px) 40vw, 100vw" />}
       >

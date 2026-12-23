@@ -31,7 +31,7 @@ const photo = (id: string, w: number) => `https://images.unsplash.com/photo-${id
 export function ServicesGrid() {
   return (
     <section id="services" aria-labelledby="services-title" className="wrap section">
-      <h2 id="services-title" className="h2">What can we help you with?</h2>
+      <h2 id="services-title" className="h2">Home interiors, renovation and property help in Bengaluru</h2>
       <ul className="mt-9 grid gap-5 md:grid-cols-3">
         {OFFERED_SERVICES.map((s) => (
           <li key={s.id} className="card flex flex-col overflow-hidden">

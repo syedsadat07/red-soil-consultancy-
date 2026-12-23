@@ -1,17 +1,22 @@
 import type { Metadata } from "next";
 import { Faqs, FinalCta, PageHead, Process } from "@/components/Sections";
+import { Breadcrumbs, FaqData } from "@/components/StructuredData";
 import { faqs } from "@/lib/faqs";
 import { getSettings } from "@/lib/settings";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "How It Works",
-  description: "From your first enquiry to handover: how Red Soil confirms your requirement, matches partners and supports you.",
-  alternates: { canonical: "/how-it-works" },
+const PAGE = {
+  title: "How It Works: From First Enquiry to Handover",
+  description: "See how Red Soil confirms your requirement, matches you with suitable partners in Bengaluru and supports you from first enquiry to handover.",
+  path: "/how-it-works",
 };
+export const metadata: Metadata = pageMeta(PAGE);
 
 export default async function HowItWorks() {
+  const questions = faqs(await getSettings());
   return (
     <>
+      <Breadcrumbs trail={[["How It Works", PAGE.path]]} />
       <PageHead title="From first enquiry to handover" intro="Explain your requirement once. You stay in control of who gets your details and whom you hire." />
       <Process heading="The five steps" />
       <section className="bg-ivory">
@@ -26,7 +31,8 @@ export default async function HowItWorks() {
           </div>
         </div>
       </section>
-      <Faqs items={faqs(await getSettings())} />
+      <FaqData items={questions} />
+      <Faqs items={questions} />
       <FinalCta />
     </>
   );

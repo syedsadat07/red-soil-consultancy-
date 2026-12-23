@@ -2,15 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { PageHead } from "@/components/Sections";
+import { Breadcrumbs } from "@/components/StructuredData";
 import { PARTNER_SERVICES, SPECIALITIES } from "@/lib/options";
+import { pageMeta } from "@/lib/seo";
 import { applyAsStudio } from "./actions";
 import { WaterButton } from "@/components/ui/water-ripple-button";
 
-export const metadata: Metadata = {
-  title: "For interior design studios",
+const PAGE = {
+  title: "For Interior Design Studios in Bengaluru",
   description: "List your studio with Red Soil and receive structured briefs from Bengaluru homeowners that fit your services, locality and budget range.",
-  alternates: { canonical: "/for-designers" },
+  path: "/for-designers",
 };
+export const metadata: Metadata = pageMeta(PAGE);
 
 const STEPS = [
   ["Apply", "Tell us about your studio, services and the areas you cover."],
@@ -23,6 +26,7 @@ const STEPS = [
 export default function ForDesigners() {
   return (
     <>
+      <Breadcrumbs trail={[["For Design Studios", PAGE.path]]} />
       <PageHead title="Briefs that fit your studio" intro="Red Soil sends homeowners' project briefs only to studios whose services, locality and budget range match.">
         <WaterButton href="#apply" className="btn btn-primary">Apply to list your studio</WaterButton>
         <WaterButton href="/designer/login" className="btn btn-secondary">Partner login</WaterButton>

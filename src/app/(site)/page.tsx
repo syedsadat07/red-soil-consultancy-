@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PartnerCard } from "@/components/PartnerCard";
 import { RoomPicker } from "@/components/RoomPicker";
@@ -6,7 +7,10 @@ import { Hero, ServicesGrid } from "@/components/StaticHero";
 import { faqs } from "@/lib/faqs";
 import { publicPartners } from "@/lib/partners";
 import { getSettings } from "@/lib/settings";
+import { SITE_DESCRIPTION, SITE_TITLE, pageMeta } from "@/lib/seo";
 import { WaterButton } from "@/components/ui/water-ripple-button";
+
+export const metadata: Metadata = pageMeta({ title: { absolute: SITE_TITLE }, description: SITE_DESCRIPTION, path: "/" });
 
 export default async function Home() {
   const [settings, partners] = await Promise.all([getSettings(), publicPartners()]);

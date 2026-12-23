@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHead } from "@/components/Sections";
+import { Breadcrumbs } from "@/components/StructuredData";
 import { getSettings } from "@/lib/settings";
+import { pageMeta } from "@/lib/seo";
 import { WaterButton } from "@/components/ui/water-ripple-button";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: "Contact Red Soil by enquiry form, phone, WhatsApp or email.",
-  alternates: { canonical: "/contact" },
+const PAGE = {
+  title: "Contact Us",
+  description: "Contact Red Soil about home interiors, renovation or buying property in Bengaluru. Send an enquiry and our team will call you back.",
+  path: "/contact",
 };
+export const metadata: Metadata = pageMeta(PAGE);
 
 export default async function Contact() {
   const s = await getSettings();
@@ -23,6 +26,7 @@ export default async function Contact() {
 
   return (
     <>
+      <Breadcrumbs trail={[["Contact", PAGE.path]]} />
       <PageHead title="Contact Red Soil" intro="The quickest way to get useful help is to tell us about your requirement.">
         <WaterButton href="/free-consultation" className="btn btn-primary" data-cta="contact">Send an enquiry</WaterButton>
       </PageHead>

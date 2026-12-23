@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalDraft } from "@/components/LegalDraft";
+import { Breadcrumbs } from "@/components/StructuredData";
 import { CONSENT_VERSION } from "@/lib/options";
 import { getSettings } from "@/lib/settings";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
+const PAGE = {
   title: "Privacy Policy",
   description: "How Red Soil collects, uses, shares and protects your personal details, and the choices and rights you have.",
-  alternates: { canonical: "/privacy" },
+  path: "/privacy",
 };
+export const metadata: Metadata = pageMeta(PAGE);
 
 export default async function Privacy() {
   const s = await getSettings();
@@ -20,6 +23,7 @@ export default async function Privacy() {
   );
   return (
     <article className="wrap section prose-page">
+      <Breadcrumbs trail={[["Privacy Policy", PAGE.path]]} />
       <h1 className="h1">Privacy Policy</h1>
       <p className="text-muted">Last updated 20 December 2026 · Consent version {CONSENT_VERSION}</p>
       <LegalDraft reviewed={s.legalReviewed} />
