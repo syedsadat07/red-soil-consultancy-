@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
-  CUSTOM_BUDGET, MAX_LOCALITIES, SERVICE_CONFIG, answer, answerPatch, budgetText, formatRupees, localitiesOf, type Question, type Upload,
+  CUSTOM_BUDGET, MAX_LOCALITIES, SERVICE_CONFIG, answer, answerPatch, budgetText, formatRupees, localitiesOf, type Prefill, type Question, type Upload,
 } from "@/lib/booking";
 import { day } from "@/lib/format";
 import { BUDGET_FLEX, CONSENT_TEXT, OFFERED_SERVICES, TIME_PREFERENCES, serviceLabel, type ServiceId } from "@/lib/options";
@@ -15,7 +15,7 @@ type Values = Omit<Enquiry, "service"> & { service: ServiceId | "" };
 type Files = Record<Upload["kind"], File[]>;
 
 type Props = {
-  initialService: ServiceId | ""; initialScope: string[]; book: boolean; partner: string;
+  initialService: ServiceId | ""; initialScope: string[]; prefill?: Prefill; book: boolean; partner: string;
   slotBooking: boolean; minDate: string; maxDate: string; whatsapp: string; responseTime: string;
   workingDays: number[]; blockedDates: string;
 };
@@ -50,7 +50,13 @@ const STORE = "rs_enquiry_draft"; // contact details and the property address ar
 const newKey = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
 
 export function EnquiryForm(props: Props) {
-  const [v, setV] = useState<Values>({ ...EMPTY, service: props.initialService, scope: props.initialScope, wantsAppointment: true });
+  const [v, setV] = useState<Values>(() => {
+    const { propertyType = "", budget = "", localities = [] } = props.prefill ?? {};
+    return {
+      ...EMPTY, service: props.initialService, scope: props.initialScope, wantsAppointment: true,
+      propertyType, budget, locality: localities.join(", "), details: (localities.length ? { localities } : {}) as Values["details"],
+    };
+  });
   const [step, setStep] = useState(props.initialService ? 1 : 0);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState("");
@@ -74,8 +80,18 @@ export function EnquiryForm(props: Props) {
       if (saved) {
         if (!OFFERED_SERVICES.some((s) => s.id === saved.service)) delete saved.service; // a draft may name a service no longer offered
         setV((now) => {
-          if (now.service && saved.service !== now.service) return { ...now, locality: saved.locality ?? "", city: saved.city ?? now.city, pin: saved.pin ?? "" };
-          return { ...now, ...saved, details: saved.details ?? {}, wantsAppointment: props.book || saved.wantsAppointment !== false };
+          if (now.service && saved.service !== now.service) return { ...now, locality: now.locality || (saved.locality ?? ""), city: saved.city ?? now.city, pin: saved.pin ?? "" };
+          // The link the visitor just followed is newer than the draft: its single answers win, and its rooms or areas join those already chosen.
+          const localities = [...new Set([...localitiesOf(now), ...localitiesOf(saved)])].slice(0, MAX_LOCALITIES);
+          return {
+            ...now, ...saved,
+            scope: [...new Set([...now.scope, ...(saved.scope ?? [])])],
+            propertyType: now.propertyType || (saved.propertyType ?? ""),
+            budget: now.budget || (saved.budget ?? ""),
+            locality: localities.length ? localities.join(", ") : saved.locality ?? "",
+            details: { ...saved.details, ...(localities.length && { localities }) },
+            wantsAppointment: props.book || saved.wantsAppointment !== false,
+          };
         });
       }
     } catch { /* ignore a damaged draft */ }

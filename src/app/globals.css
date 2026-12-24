@@ -309,6 +309,62 @@
 .photo-link { border-radius: 1.25rem; }
 .photo-link:focus-visible { outline-offset: 4px; }
 
+/* ---------- Real Estate page (src/components/PropertySections.tsx) ---------- */
+/* The enquiry as a sentence: each answer is a real form field sitting in the line of text. */
+.brief { font-family: var(--font-display); font-size: clamp(1.45rem, 2.7vw, 2.15rem); line-height: 1.75; text-wrap: pretty; }
+.brief__field { max-width: 100%; height: 1.5em; padding: 0 .15em; border: 0; border-bottom: 2px solid var(--color-soil); border-radius: 0; background: transparent; color: var(--color-clay); font: inherit; line-height: 1.4; vertical-align: baseline; field-sizing: content; transition: background-color .18s; }
+select.brief__field { appearance: none; padding-right: 1.05em; cursor: pointer; text-overflow: ellipsis; background: no-repeat right .1em center / .7em url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b8864f' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E"); }
+input.brief__field { width: 7em; min-width: 4.6em; }
+@supports (field-sizing: content) { input.brief__field { width: auto; min-width: 2em; } }
+input.brief__field::-webkit-calendar-picker-indicator { display: none !important; }
+.brief__field::placeholder { color: inherit; opacity: 1; }
+.brief__field option { background: var(--color-card); color: var(--color-ink); font: 1rem/1.5 var(--font-sans); }
+@media (hover: hover) { .brief__field:hover { background-color: var(--color-tint); } }
+@media (max-width: 47.99rem) { .brief { line-height: 2.1; } .brief__field { height: 1.9em; } }
+
+/* Six kinds of property. A plain grid on phones and tablets; with a mouse and a wide screen,
+   a row of narrow panels where the one under the pointer (or keyboard focus) opens. */
+.kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.kinds a { overflow: hidden; }
+.kinds .photo { height: 15rem; }
+.kinds .photo::after { background: linear-gradient(to top, rgb(31 26 22 / .92), rgb(31 26 22 / .58) 45%, rgb(31 26 22 / 0) 85%); opacity: 1; }
+/* Their titles are always on show, so these photos skip the curtain. */
+.kinds .photo[data-reveal="wait"] img { clip-path: none; transform: none; }
+.kinds__side { display: none; }
+.kinds__open { position: absolute; inset: auto 0 0 0; z-index: 2; padding: 1rem; color: #fff; }
+.kinds__title { display: block; font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; line-height: 1.2; }
+.kinds__text { display: block; margin-top: .3rem; font-size: .9rem; line-height: 1.4; color: rgb(255 255 255 / .88); }
+.kinds__go { display: none; }
+@media (min-width: 48rem) { .kinds { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; } .kinds .photo { height: 19rem; } .kinds__title { font-size: 1.4rem; } }
+@media (hover: hover) and (min-width: 64rem) {
+  .kinds { display: flex; gap: .75rem; }
+  .kinds li { flex: 1 1 0; min-width: 0; transition: flex-grow .55s cubic-bezier(.22, 1, .36, 1); }
+  .kinds .photo { height: 31rem; }
+  .kinds .photo:hover img { transform: none; }
+  .kinds__open { inset: auto auto 0 0; width: 27rem; padding: 1.75rem; opacity: 0; transition: opacity .15s; }
+  .kinds__title { font-size: 2.1rem; }
+  .kinds__text { margin-top: .5rem; font-size: 1.05rem; line-height: 1.5; }
+  .kinds__go { display: inline-block; margin-top: 1.1rem; padding: .55rem 1.2rem; border-radius: 999px; background: #fff; color: var(--color-night); font-weight: 600; }
+  .kinds__side { display: block; position: absolute; left: 50%; bottom: 1.5rem; z-index: 2; translate: -50% 0; writing-mode: vertical-rl; rotate: 180deg; font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; line-height: 1; white-space: nowrap; color: #fff; transition: opacity .2s .15s; }
+  /* open: the panel in use, or the first one while none is */
+  .kinds li:is(:hover, :focus-within), .kinds:not(:has(li:is(:hover, :focus-within))) li:first-child { flex-grow: 5; }
+  .kinds li:is(:hover, :focus-within) .kinds__open, .kinds:not(:has(li:is(:hover, :focus-within))) li:first-child .kinds__open { opacity: 1; transition: opacity .35s .2s; }
+  .kinds li:is(:hover, :focus-within) .kinds__side, .kinds:not(:has(li:is(:hover, :focus-within))) li:first-child .kinds__side { opacity: 0; transition: opacity .1s; }
+}
+
+/* The buying route: one line joins the four stops, down the page on phones and across it on desktops. */
+.route { display: grid; }
+.route li { position: relative; padding: 0 0 2rem 3.5rem; }
+.route li:last-child { padding-bottom: 0; }
+.route li::before { content: ""; position: absolute; left: 1.19rem; top: 0; bottom: 0; width: 2px; background: var(--color-soil); }
+.route li:last-child::before { display: none; }
+.route__stop { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 2px solid var(--color-soil); border-radius: 50%; background: var(--color-paper); font-family: var(--font-display); font-weight: 600; }
+@media (min-width: 64rem) {
+  .route { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .route li { padding: 3.75rem 2rem 0 0; }
+  .route li::before { left: 0; right: 0; top: 1.19rem; bottom: auto; width: auto; height: 2px; }
+}
+
 /* Hero background: the new photo slides in as the old one slides out. */
 .slide-in-right { animation: in-right .9s cubic-bezier(.22, 1, .36, 1) both; }
 .slide-in-left { animation: in-left .9s cubic-bezier(.22, 1, .36, 1) both; }

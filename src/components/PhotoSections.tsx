@@ -1,4 +1,4 @@
-// Photo-led sections for the Interiors, Renovation and Real Estate pages.
+// Photo-led sections for the Interiors and Renovation pages. Real Estate has its own in PropertySections.tsx.
 import Link from "next/link";
 import { Photo, type PhotoName } from "@/components/Photos";
 
@@ -87,56 +87,3 @@ export const RENOVATION_PHOTOS: Record<string, PhotoName> = {
   "Civil work": "plastering",
   "Electrical work": "electrical",
 };
-
-/* ---------- Real estate ---------- */
-
-export function PropertyCollage() {
-  return (
-    <section className="wrap pt-10 md:pt-14" aria-label="Homes and property">
-      <div className="grid gap-3 md:grid-cols-[1.5fr_1fr] md:gap-4">
-        <Photo
-          name="villa"
-          eager
-          drift
-          index={0}
-          className="aspect-[16/11] md:aspect-auto md:min-h-[26rem]"
-          sizes="(min-width: 768px) 60vw, 100vw"
-          caption={<><span className="photo-cap-title">Villas and independent houses</span><span className="photo-cap-text">Find the one with room to grow</span></>}
-        />
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-1 md:gap-4">
-          <Photo name="apartments" eager index={1} className="aspect-[4/5] md:aspect-[16/10]" sizes="(min-width: 768px) 35vw, 50vw" caption={<span className="photo-cap-title">Apartments</span>} />
-          <Photo name="keys" eager index={2} className="aspect-[4/5] md:aspect-[16/10]" sizes="(min-width: 768px) 35vw, 50vw" caption={<span className="photo-cap-title">Keys in hand</span>} />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-const CARE: { name: PhotoName; title: string; text: string }[] = [
-  { name: "apartmentsRed", title: "Apartments and flats", text: "From a first 1 BHK to a family 4 BHK, in towers and gated communities." },
-  { name: "villaWhite", title: "Villas and plots", text: "Independent homes and land, with the paperwork questions flagged early." },
-  { name: "viewing", title: "Guided viewings", text: "We help line up visits so you see suitable places, not every place." },
-  { name: "couple", title: "Settling in", text: "Once the deal is done, we can connect you with interiors partners for the move-in." },
-];
-
-export function PropertyCare() {
-  return (
-    <section aria-labelledby="care">
-      <div className="wrap section">
-        <Tag>Every kind of property</Tag>
-        <h2 id="care" className="h2 mt-3 max-w-2xl">Whatever you are looking for, we start with a conversation</h2>
-        <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {CARE.map((c, i) => (
-            <li key={c.name} className="card card-lift overflow-hidden">
-              <Photo name={c.name} index={i} className="aspect-[4/3] !rounded-none" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
-              <div className="p-5">
-                <h3 className="h3">{c.title}</h3>
-                <p className="mt-1 text-muted">{c.text}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}

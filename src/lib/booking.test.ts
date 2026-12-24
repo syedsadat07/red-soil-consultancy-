@@ -1,7 +1,7 @@
 // Run with: npm test
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { SERVICE_CONFIG, answerPatch, budgetText, detailFacts, normaliseAnswers, scopeOptions, stepErrors } from "./booking.ts";
+import { SERVICE_CONFIG, answerPatch, budgetText, detailFacts, normaliseAnswers, prefillFrom, scopeOptions, stepErrors } from "./booking.ts";
 import { SERVICE_IDS } from "./options.ts";
 import { budgetRange, ineligible, rankPartners, type MatchPartner } from "./matching.ts";
 
@@ -20,6 +20,12 @@ test("renovation scope fits the 12 answer limit and interiors offers its ten cho
   assert.equal(scopeOptions("home-renovation").length, 11);
   assert.equal(scopeOptions("home-interiors").length, 10);
   assert.deepEqual(scopeOptions("buy-property"), []);
+});
+
+test("a link can fill in the property type, areas and budget, but only with answers the service offers", () => {
+  assert.deepEqual(prefillFrom("buy-property", { type: "Villa", area: " Hebbal, Yelahanka,,Hebbal", budget: "₹1–2 Crores" }), { propertyType: "Villa", budget: "₹1–2 Crores", localities: ["Hebbal", "Yelahanka"] });
+  assert.deepEqual(prefillFrom("buy-property", { type: "Castle", area: "", budget: "₹3–5 Lakhs" }), { propertyType: "", budget: "", localities: [] });
+  assert.deepEqual(prefillFrom("home-interiors", { type: "Villa", area: "Hebbal" }).localities, [], "one-address services take no list of areas");
 });
 
 test("step 2 asks the questions of the chosen service", () => {

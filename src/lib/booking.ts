@@ -176,6 +176,21 @@ export const SERVICE_STEPS = ["Service", "Property", "Location", "Budget", "Pref
 export const scopeOptions = (service: ServiceId): readonly string[] =>
   SERVICE_CONFIG[service].prefs.questions.find((q) => q.key === "scope")?.options ?? [];
 
+export type Prefill = { propertyType: string; budget: string; localities: string[] };
+
+/** Answers carried in a link such as /free-consultation?service=buy-property&type=Villa&area=Hebbal&budget=...
+ *  Only answers the service offers are kept; anything else in the address is ignored. */
+export function prefillFrom(service: ServiceId, q: { type?: string; area?: string; budget?: string }): Prefill {
+  const cfg = SERVICE_CONFIG[service];
+  const types = cfg.property.questions.find((x) => x.key === "propertyType")?.options ?? [];
+  const areas = (q.area ?? "").split(",").map((x) => x.trim().slice(0, 40)).filter(Boolean);
+  return {
+    propertyType: q.type && types.includes(q.type) ? q.type : "",
+    budget: q.budget && cfg.budget.bands.includes(q.budget) ? q.budget : "",
+    localities: cfg.location.multi ? [...new Set(areas)].slice(0, MAX_LOCALITIES) : [],
+  };
+}
+
 const unique = (list: readonly string[]) => [...new Set(list)];
 /** Every property type and budget ever accepted, for screens that edit or filter across services. */
 export const ALL_PROPERTY_TYPES = unique([

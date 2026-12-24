@@ -31,6 +31,9 @@ export const PHOTOS = {
   viewing: ["1758691736979-ff263c04b3d1", "A couple being shown a bright, empty home"],
   couple: ["1616587896595-51352538155b", "A couple relaxing in their living room"],
   modernHome: ["1766603636700-e9d80473f40f", "A modern family home with a garden"],
+  skyline: ["1627306036351-036986f292a9", "Apartment blocks and houses across an Indian city at sunset"],
+  plots: ["1774697443203-0f54409d1613", "Marked-out plots of land beside a small town, seen from above"],
+  farmland: ["1707814918972-ca6d93492fd4", "A country road running between green fields"],
   renovating: ["1741105820072-93a40ee4904c", "A home in the middle of renovation, walls opened up"],
   swatches: ["1667400104764-a5fd01a919b0", "A hand fanning out paint and material swatches"],
 } as const;

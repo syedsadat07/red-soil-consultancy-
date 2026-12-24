@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ConsultHero } from "@/components/ConsultHero";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { Breadcrumbs } from "@/components/StructuredData";
-import { scopeOptions } from "@/lib/booking";
+import { prefillFrom, scopeOptions } from "@/lib/booking";
 import { OFFERED_SERVICE_IDS, type OfferedServiceId } from "@/lib/options";
 import { publicPartners } from "@/lib/partners";
 import { getSettings } from "@/lib/settings";
@@ -23,6 +23,7 @@ export default async function FreeConsultation({ searchParams }: { searchParams:
   const [q, s] = await Promise.all([searchParams, getSettings()]);
   const service = OFFERED_SERVICE_IDS.includes(str(q.service) as OfferedServiceId) ? (str(q.service) as OfferedServiceId) : "";
   const scope = service && scopeOptions(service).includes(str(q.scope)) ? [str(q.scope)] : [];
+  const prefill = service ? prefillFrom(service, { type: str(q.type), area: str(q.area), budget: str(q.budget) }) : undefined;
   const partner = str(q.partner) ? (await publicPartners()).find((p) => p.slug === str(q.partner)) : undefined;
 
   return (
@@ -38,6 +39,7 @@ export default async function FreeConsultation({ searchParams }: { searchParams:
         <EnquiryForm
           initialService={service}
           initialScope={scope}
+          prefill={prefill}
           book={str(q.book) === "1"}
           partner={partner?.slug ?? ""}
           slotBooking={s.slotBooking}
