@@ -27,7 +27,7 @@ export function PropertyHero({ title, intro }: { title: string; intro: string })
   return (
     <section id="buy" className="relative isolate flex overflow-hidden bg-night text-white lg:min-h-[min(52rem,calc(100svh-4.75rem-1px))]">
       <div className="absolute inset-0 -z-10">
-        <Photo name="skyline" eager className="h-full !rounded-none" sizes="100vw" focus="60% 45%" alt="" />
+        <Photo name="skyline" eager drift className="h-full !rounded-none" sizes="100vw" focus="60% 45%" alt="" />
       </div>
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-night/70 via-night/30 via-30% to-night/75" />
       <div className="wrap flex flex-col justify-between gap-9 pb-8 pt-8 md:gap-28 md:pt-14 lg:pb-12">

@@ -337,8 +337,9 @@ input.brief__field::-webkit-calendar-picker-indicator { display: none !important
 .kinds a { overflow: hidden; }
 .kinds .photo { height: 15rem; }
 .kinds .photo::after { background: linear-gradient(to top, rgb(31 26 22 / .92), rgb(31 26 22 / .58) 45%, rgb(31 26 22 / 0) 85%); opacity: 1; }
-/* Their titles are always on show, so these photos skip the curtain. */
-.kinds .photo[data-reveal="wait"] img { clip-path: none; transform: none; }
+/* Until a photo opens like a curtain, its shade and its title wait with it. */
+.kinds .photo[data-reveal="wait"]::after, .kinds .photo[data-reveal="wait"] ~ span { opacity: 0 !important; }
+.kinds .photo[data-reveal="in"] ~ span { transition: opacity .8s .5s; }
 .kinds__side { display: none; }
 .kinds__open { position: absolute; inset: auto 0 0 0; z-index: 2; padding: 1rem; color: #fff; }
 .kinds__title { display: block; font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; line-height: 1.2; }
