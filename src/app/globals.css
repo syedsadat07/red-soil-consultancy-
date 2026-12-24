@@ -191,6 +191,15 @@
   .choice:has(input:checked) { border-color: #b8864f; background: var(--color-tint); box-shadow: inset 0 0 0 1px #b8864f; }
   .choice:has(input:checked)::after { border-color: #b8864f; background-color: #d4a86f; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f1a16' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E"); transform: scale(1.08); }
   .choice:has(input:focus-visible) { outline: 3px solid var(--color-soil); outline-offset: 2px; }
+  /* One column on the narrowest phones, then two. A column may grow for its longest word, so nothing is squeezed. */
+  .booking-fields { container-type: inline-size; }
+  .choices { display: grid; gap: .625rem; }
+  @container (min-width: 18rem) { .choices { grid-template-columns: 1fr 1fr; } }
+  /* Phones: tighter sides and a smaller tick, so long words such as "Independent" stay clear of it. */
+  @media (max-width: 39.99rem) {
+    .choice:not(.choice-tile, .choice-row) { padding-inline: .75rem 2.15rem; font-size: .95rem; }
+    .choice:not(.choice-tile, .choice-row)::after { right: .65rem; width: 1.15rem; height: 1.15rem; }
+  }
   .choice-tile { flex-direction: column; align-items: flex-start; gap: .3rem; padding: 1.1rem 3rem 1.1rem 1.1rem; }
   .choice-tile::after { top: 1.1rem; translate: 0 0; }
   .choice-tile__icon { display: grid; place-items: center; flex: none; width: 2.8rem; height: 2.8rem; margin-bottom: .35rem; border-radius: .95rem; background: var(--color-sand); color: var(--color-clay); transition: background .25s, color .25s, transform .3s cubic-bezier(.3, 1.6, .5, 1); }

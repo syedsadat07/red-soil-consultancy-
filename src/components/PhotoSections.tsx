@@ -1,6 +1,7 @@
 // Photo-led sections for the Interiors and Renovation pages. Real Estate has its own in PropertySections.tsx.
 import Link from "next/link";
 import { Photo, type PhotoName } from "@/components/Photos";
+import type { INTERIOR_SCOPES } from "@/lib/options";
 
 const enquire = (service: string, scope?: string) => `/free-consultation?service=${service}${scope ? `&scope=${encodeURIComponent(scope)}` : ""}`;
 
@@ -10,10 +11,11 @@ function Tag({ children }: { children: React.ReactNode }) {
 
 /* ---------- Home interiors ---------- */
 
-const SPACES: { name: PhotoName; title: string; scope: string; text: string; cls: string }[] = [
-  { name: "livingCream", title: "Living rooms", scope: "Living room", text: "TV units, seating layouts and ceiling work", cls: "col-span-2 row-span-2" },
-  { name: "kitchen", title: "Kitchens", scope: "Modular kitchen", text: "Cabinets and counters made to your cooking", cls: "" },
-  { name: "bedroom", title: "Bedrooms", scope: "Bedrooms", text: "Calm beds, side units and study corners", cls: "" },
+// `scope` is the enquiry form's own choice, so the form arrives with it ticked.
+const SPACES: { name: PhotoName; title: string; scope: (typeof INTERIOR_SCOPES)[number]; text: string; cls: string }[] = [
+  { name: "livingCream", title: "Living rooms", scope: "Living Room", text: "TV units, seating layouts and ceiling work", cls: "col-span-2 row-span-2" },
+  { name: "kitchen", title: "Kitchens", scope: "Modular Kitchen", text: "Cabinets and counters made to your cooking", cls: "" },
+  { name: "bedroom", title: "Bedrooms", scope: "Bedroom Interiors", text: "Calm beds, side units and study corners", cls: "" },
   { name: "wardrobe", title: "Wardrobes", scope: "Wardrobes", text: "Storage built to your walls", cls: "col-span-2" },
 ];
 

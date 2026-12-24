@@ -275,7 +275,7 @@ export function EnquiryForm(props: Props) {
   const radios = (name: string, legend: React.ReactNode, options: readonly string[], value: string, onPick: (o: string) => void, cols?: string, clear?: () => void) => (
     <fieldset>
       <legend className="label">{legend}</legend>
-      <div className={`grid grid-cols-2 gap-2.5 ${cols ?? (options.length > 4 ? "sm:grid-cols-3" : "sm:grid-cols-2")}`}>
+      <div className={`choices ${cols ?? (options.length > 4 ? "sm:grid-cols-3" : "sm:grid-cols-2")}`}>
         {options.map((o) => (
           <label key={o} className="choice">
             <input type="radio" name={name} value={o} checked={value === o} onChange={() => onPick(o)} aria-describedby={errors[name] ? `${name}-error` : undefined} />
@@ -299,7 +299,7 @@ export function EnquiryForm(props: Props) {
       return (
         <fieldset key={q.key}>
           <legend className="label">{q.label}<span className="font-normal text-muted">{q.required ? " (pick any that apply)" : " (optional, pick any)"}</span></legend>
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          <div className="choices sm:grid-cols-3">
             {q.options?.map((o) => (
               <label key={o} className="choice">
                 <input type="checkbox" name={q.key} value={o} checked={picked.includes(o)} onChange={() => setAnswer(q, picked.includes(o) ? picked.filter((x) => x !== o) : [...picked, o])} />
@@ -410,7 +410,7 @@ export function EnquiryForm(props: Props) {
         ][step]}
       </h2>
 
-      <div key={step} className="step-in mt-5 grid gap-5">
+      <div key={step} className="step-in booking-fields mt-5 grid gap-5">
         {step === 0 && (
           <fieldset>
             <legend className="sr-only">Service</legend>
@@ -478,7 +478,7 @@ export function EnquiryForm(props: Props) {
           <>
             <fieldset>
               <legend className="label">{cfg.budget.label}</legend>
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2">
+              <div className="choices">
                 {[...cfg.budget.bands, CUSTOM_BUDGET].map((o) => (
                   <label key={o} className="choice">
                     <input type="radio" name="budget" value={o} checked={v.budget === o} onChange={() => set("budget", o)} aria-describedby={errors.budget ? "budget-error" : undefined} />

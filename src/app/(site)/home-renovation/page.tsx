@@ -4,6 +4,7 @@ import { Photo } from "@/components/Photos";
 import { RENOVATION_PHOTOS, RenovationJourney } from "@/components/PhotoSections";
 import { FinalCta, PageHead, Process } from "@/components/Sections";
 import { Breadcrumbs, ServiceData } from "@/components/StructuredData";
+import type { RENOVATION_SCOPES } from "@/lib/options";
 import { pageMeta } from "@/lib/seo";
 import { WaterButton } from "@/components/ui/water-ripple-button";
 
@@ -14,13 +15,14 @@ const PAGE = {
 };
 export const metadata: Metadata = pageMeta(PAGE);
 
-const TYPES = [
-  ["Complete renovation", "Multiple rooms or the whole home, planned in one sequence."],
-  ["Kitchen", "New layouts, counters, tiling, plumbing points and storage."],
-  ["Bathroom", "Waterproofing, tiles, fittings and ventilation."],
-  ["Painting", "Interior and exterior repainting, textures and dampness treatment."],
-  ["Civil work", "Walls, flooring, ceilings and repairs."],
-  ["Electrical work", "Rewiring, new points, lighting and load upgrades."],
+// The name on the card, what it covers, and the matching choice in the enquiry form, which arrives ticked.
+const TYPES: [name: string, text: string, scope: (typeof RENOVATION_SCOPES)[number]][] = [
+  ["Complete renovation", "Multiple rooms or the whole home, planned in one sequence.", "Complete Home Renovation"],
+  ["Kitchen", "New layouts, counters, tiling, plumbing points and storage.", "Kitchen Renovation"],
+  ["Bathroom", "Waterproofing, tiles, fittings and ventilation.", "Bathroom Renovation"],
+  ["Painting", "Interior and exterior repainting, textures and dampness treatment.", "Painting"],
+  ["Civil work", "Walls, flooring, ceilings and repairs.", "Civil Work"],
+  ["Electrical work", "Rewiring, new points, lighting and load upgrades.", "Electrical Work"],
 ];
 
 export default function Renovation() {
@@ -38,13 +40,13 @@ export default function Renovation() {
       <section className="wrap section">
         <h2 className="h2">Types of renovation</h2>
         <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {TYPES.map(([t, d], i) => (
+          {TYPES.map(([t, d, scope], i) => (
             <li key={t} className="card card-lift flex flex-col overflow-hidden">
               <Photo name={RENOVATION_PHOTOS[t]} index={i} className="aspect-[16/10] !rounded-none" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
               <div className="flex grow flex-col p-6">
                 <h3 className="h3">{t}</h3>
                 <p className="mt-1 grow text-muted">{d}</p>
-                <Link href={`/free-consultation?service=home-renovation&scope=${encodeURIComponent(t)}`} className="link mt-4">Enquire about {t.toLowerCase()}</Link>
+                <Link href={`/free-consultation?service=home-renovation&scope=${encodeURIComponent(scope)}`} className="link mt-4">Enquire about {t.toLowerCase()}</Link>
               </div>
             </li>
           ))}
